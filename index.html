@@ -1,0 +1,3899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EarnHub | Telegram App</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+
+        :root {
+            --primary: #4f9cff;
+            --primary-dark: #3b82f6;
+            --success: #22c55e;
+            --danger: #ef4444;
+            --warning: #eab308;
+            --dark-bg: #0f172a;
+            --card-bg: rgba(255, 255, 255, 0.1);
+            --text-light: #f8fafc;
+            --text-muted: #94a3b8;
+            --gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --telegram-blue: #0088cc;
+            --nav-bg: rgba(15, 23, 42, 0.95);
+            --promo-purple: #8b5cf6;
+            --trophy-gold: #ffd700;
+            --trophy-silver: #c0c0c0;
+            --trophy-bronze: #cd7f32;
+            --top1-gold: linear-gradient(135deg, #FFD700, #FFA500);
+            --top2-silver: linear-gradient(135deg, #C0C0C0, #A0A0A0);
+            --top3-bronze: linear-gradient(135deg, #CD7F32, #8B4513);
+            --top1-glow: rgba(255, 215, 0, 0.4);
+            --top2-glow: rgba(192, 192, 192, 0.3);
+            --top3-glow: rgba(205, 127, 50, 0.3);
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            color: var(--text-light);
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Background Animation */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.3;
+        }
+
+        .circle {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--primary), transparent);
+            animation: float 20s infinite linear;
+        }
+
+        .circle:nth-child(1) {
+            width: 300px;
+            height: 300px;
+            top: -150px;
+            left: -150px;
+            animation-delay: 0s;
+        }
+
+        .circle:nth-child(2) {
+            width: 200px;
+            height: 200px;
+            bottom: -100px;
+            right: -100px;
+            animation-delay: -5s;
+            background: radial-gradient(circle, #22c55e, transparent);
+        }
+
+        .circle:nth-child(3) {
+            width: 150px;
+            height: 150px;
+            top: 50%;
+            right: 10%;
+            animation-delay: -10s;
+            background: radial-gradient(circle, #eab308, transparent);
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+            25% {
+                transform: translate(50px, 50px) rotate(90deg);
+            }
+            50% {
+                transform: translate(0, 100px) rotate(180deg);
+            }
+            75% {
+                transform: translate(-50px, 50px) rotate(270deg);
+            }
+        }
+
+        /* Loading Screen */
+        .loading-screen {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: var(--dark-bg);
+            z-index: 9999;
+            transition: opacity 0.5s ease;
+        }
+
+        .loading-screen.fade-out {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loader {
+            width: 80px;
+            height: 80px;
+            position: relative;
+            margin-bottom: 24px;
+        }
+
+        .loader-circle {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 4px solid transparent;
+            border-top-color: var(--primary);
+            animation: spin 1s linear infinite;
+        }
+
+        .loader-circle:nth-child(2) {
+            width: 70%;
+            height: 70%;
+            top: 15%;
+            left: 15%;
+            border-top-color: var(--success);
+            animation: spin 1.2s linear infinite reverse;
+        }
+
+        .loader-circle:nth-child(3) {
+            width: 40%;
+            height: 40%;
+            top: 30%;
+            left: 30%;
+            border-top-color: var(--warning);
+            animation: spin 1.4s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Outside Telegram Message */
+        .outside-telegram-message {
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 40px 32px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            text-align: center;
+            max-width: 480px;
+            margin: 50px auto;
+            display: none;
+        }
+
+        .outside-telegram-message.active {
+            display: block;
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .telegram-icon {
+            font-size: 60px;
+            color: var(--telegram-blue);
+            margin-bottom: 20px;
+        }
+
+        .telegram-button {
+            background: var(--telegram-blue);
+            color: white;
+            padding: 14px 28px;
+            border-radius: 14px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .telegram-button:hover {
+            background: #0077b5;
+            transform: translateY(-2px);
+        }
+
+        /* Main App Container */
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            margin: 0 auto;
+            display: none;
+        }
+
+        .app-container.active {
+            display: block;
+        }
+
+        /* Telegram User Info */
+        .telegram-user-info {
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(20px);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .telegram-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--primary);
+        }
+
+        .telegram-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-light);
+        }
+
+        .telegram-username {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        /* Progress Steps - HIDDEN BY DEFAULT */
+        .progress-container {
+            margin-bottom: 30px;
+            position: relative;
+            display: none; /* Hidden by default */
+        }
+
+        .progress-container.show {
+            display: block; /* Show only when needed */
+        }
+
+        .progress-bar {
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            position: absolute;
+            top: 20px;
+            left: 0;
+            right: 0;
+            z-index: 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            border-radius: 2px;
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+
+        .steps {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            z-index: 1;
+        }
+
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .step-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            color: var(--text-muted);
+            font-size: 18px;
+            transition: all 0.3s ease;
+        }
+
+        .step.active .step-icon {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+            transform: scale(1.1);
+            box-shadow: 0 0 20px rgba(79, 156, 255, 0.5);
+        }
+
+        .step.completed .step-icon {
+            background: var(--success);
+            border-color: var(--success);
+            color: white;
+        }
+
+        .step-label {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-muted);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .step.active .step-label {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .step.completed .step-label {
+            color: var(--success);
+        }
+
+        /* Card Styles */
+        .card {
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 32px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            animation: slideUp 0.5s ease;
+            transition: transform 0.3s ease;
+            display: none;
+        }
+
+        .card.active {
+            display: block;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .card-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 32px;
+            background: rgba(79, 156, 255, 0.2);
+            color: var(--primary);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .card-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            background: linear-gradient(90deg, var(--primary), #22c55e);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .card-subtitle {
+            color: var(--text-muted);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 18px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 16px 16px 16px 50px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            color: var(--text-light);
+            font-size: 15px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 0 3px rgba(79, 156, 255, 0.2);
+        }
+
+        input::placeholder {
+            color: var(--text-muted);
+        }
+
+        option {
+            background: var(--dark-bg);
+            color: var(--text-light);
+        }
+
+        /* Button Styles */
+        .btn {
+            width: 100%;
+            padding: 16px 24px;
+            border: none;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 8px 20px rgba(79, 156, 255, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            box-shadow: 0 12px 25px rgba(79, 156, 255, 0.4);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+            box-shadow: 0 8px 20px rgba(34, 197, 94, 0.3);
+        }
+
+        .btn-success:hover {
+            background: #16a34a;
+            box-shadow: 0 12px 25px rgba(34, 197, 94, 0.4);
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+            box-shadow: 0 8px 20px rgba(234, 179, 8, 0.3);
+        }
+
+        .btn-warning:hover {
+            background: #ca8a04;
+            box-shadow: 0 12px 25px rgba(234, 179, 8, 0.4);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+            box-shadow: 0 8px 20px rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+            box-shadow: 0 12px 25px rgba(239, 68, 68, 0.4);
+        }
+
+        .btn-promo {
+            background: var(--promo-purple);
+            color: white;
+            box-shadow: 0 8px 20px rgba(139, 92, 246, 0.3);
+        }
+
+        .btn-promo:hover {
+            background: #7c3aed;
+            box-shadow: 0 12px 25px rgba(139, 92, 246, 0.4);
+        }
+
+        .btn-small {
+            width: auto;
+            padding: 10px 16px;
+            font-size: 14px;
+        }
+
+        /* Status Messages */
+        .status-message {
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .status-message.info {
+            background: rgba(79, 156, 255, 0.2);
+            border-left: 4px solid var(--primary);
+        }
+
+        .status-message.success {
+            background: rgba(34, 197, 94, 0.2);
+            border-left: 4px solid var(--success);
+        }
+
+        .status-message.warning {
+            background: rgba(234, 179, 8, 0.2);
+            border-left: 4px solid var(--warning);
+        }
+
+        .status-message.error {
+            background: rgba(239, 68, 68, 0.2);
+            border-left: 4px solid var(--danger);
+        }
+
+        .status-message.promo {
+            background: rgba(139, 92, 246, 0.2);
+            border-left: 4px solid var(--promo-purple);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Data Display Box */
+        .data-box {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 24px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .data-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .data-row:last-child {
+            border-bottom: none;
+        }
+
+        .data-label {
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .data-value {
+            color: var(--text-light);
+            font-weight: 600;
+        }
+
+        .email-verified {
+            color: var(--success);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Payment Instructions */
+        .payment-instruction {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 24px;
+            border-left: 4px solid var(--warning);
+        }
+
+        .bkash-number {
+            background: rgba(34, 197, 94, 0.2);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            margin: 20px 0;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--success);
+            letter-spacing: 2px;
+        }
+
+        /* Home Dashboard */
+        .dashboard-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .user-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            background: var(--gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: white;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .user-avatar:hover {
+            transform: scale(1.05);
+        }
+
+        /* Earnings Display */
+        .earnings-display {
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.2), rgba(79, 156, 255, 0.2));
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .earnings-label {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 12px;
+            opacity: 0.9;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .earnings-amount {
+            font-size: 42px;
+            font-weight: 800;
+            color: var(--success);
+            margin-bottom: 4px;
+            text-shadow: 0 2px 10px rgba(34, 197, 94, 0.3);
+        }
+
+        .total-earnings-subtitle {
+            color: var(--text-muted);
+            font-size: 12px;
+            margin-top: 8px;
+            opacity: 0.8;
+        }
+
+        .total-earnings-amount {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--primary);
+            margin-top: 4px;
+        }
+
+        /* Currency Display Styles */
+        .currency-display {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 12px;
+            margin: 10px 0;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .currency-amount {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-light);
+        }
+
+        .currency-label {
+            color: var(--text-muted);
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        .exchange-rate {
+            color: var(--text-muted);
+            font-size: 11px;
+            margin-top: 8px;
+            opacity: 0.8;
+        }
+
+        /* Referral System - Currency Display */
+        .referral-currency-display {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .currency-equivalent {
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+
+        /* Navigation Tabs - Bottom Navigation */
+        .bottom-nav-container {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 10px 20px;
+            background: var(--nav-bg);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 -5px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .nav-tabs {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            gap: 5px;
+            max-width: 480px;
+            margin: 0 auto;
+        }
+
+        .nav-tab {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 16px;
+            background: transparent;
+            border: none;
+            border-radius: 16px;
+            color: var(--text-muted);
+            font-size: 11px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+            min-height: 60px;
+        }
+
+        .nav-tab.active {
+            background: rgba(79, 156, 255, 0.2);
+            color: var(--primary);
+            transform: translateY(-5px);
+        }
+
+        .nav-tab.promo.active {
+            background: rgba(139, 92, 246, 0.2);
+            color: var(--promo-purple);
+        }
+
+        .nav-tab.trophy.active {
+            background: rgba(255, 215, 0, 0.2);
+            color: var(--trophy-gold);
+        }
+
+        .nav-tab i {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+
+        .nav-tab:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+            padding-bottom: 80px;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        /* Referral Input */
+        .referral-input-group {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .referral-input {
+            flex: 1;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            color: var(--text-light);
+            font-size: 14px;
+        }
+
+        .referral-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .copy-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .copy-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        /* Promo Code Display */
+        .promo-card {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(79, 156, 255, 0.2));
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .promo-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .promo-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(139, 92, 246, 0.3);
+            color: var(--promo-purple);
+            font-size: 24px;
+        }
+
+        .promo-details {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .promo-detail-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .promo-detail-row:last-child {
+            border-bottom: none;
+        }
+
+        /* Modal Popup */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            padding: 20px;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: var(--dark-bg);
+            border-radius: 24px;
+            padding: 32px;
+            max-width: 500px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            transform: translateY(30px);
+            transition: transform 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 24px;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .modal-close:hover {
+            color: var(--danger);
+        }
+
+        /* Telegram FAB Button */
+        .telegram-fab {
+            position: fixed;
+            bottom: 80px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            background: var(--telegram-blue);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            box-shadow: 0 6px 20px rgba(0, 136, 204, 0.4);
+            cursor: pointer;
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .telegram-fab:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 25px rgba(0, 136, 204, 0.5);
+        }
+
+        .telegram-fab:active {
+            transform: scale(0.95);
+        }
+
+        /* ============ ENHANCED LEADERBOARD STYLES ============ */
+        .leaderboard-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .leaderboard-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .leaderboard-trophy-icon {
+            font-size: 48px;
+            color: var(--trophy-gold);
+            margin-bottom: 10px;
+            animation: shine 2s infinite alternate;
+        }
+
+        @keyframes shine {
+            from { 
+                opacity: 0.8; 
+                transform: scale(1); 
+                filter: drop-shadow(0 0 5px rgba(255, 215, 0, 0.5));
+            }
+            to { 
+                opacity: 1; 
+                transform: scale(1.1); 
+                filter: drop-shadow(0 0 15px rgba(255, 215, 0, 0.8));
+            }
+        }
+
+        /* TOP 3 ENHANCED STYLES */
+        .top-three-container {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            gap: 15px;
+            margin-bottom: 25px;
+            position: relative;
+            min-height: 250px;
+        }
+
+        .top-three-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            width: 110px;
+            z-index: 2;
+        }
+
+        .top-three-crown {
+            position: absolute;
+            top: -35px;
+            font-size: 32px;
+            z-index: 3;
+            filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.3));
+        }
+
+        .position-1 .top-three-crown {
+            color: gold;
+            animation: crownFloat 3s infinite ease-in-out;
+        }
+
+        .position-2 .top-three-crown {
+            color: silver;
+            animation: crownFloat 3s infinite ease-in-out 0.5s;
+        }
+
+        .position-3 .top-three-crown {
+            color: #CD7F32;
+            animation: crownFloat 3s infinite ease-in-out 1s;
+        }
+
+        @keyframes crownFloat {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-8px) rotate(5deg); }
+        }
+
+        .top-three-avatar-container {
+            position: relative;
+            z-index: 2;
+            margin-bottom: 15px;
+        }
+
+        .top-three-avatar {
+            width: 85px;
+            height: 85px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid;
+            position: relative;
+            z-index: 2;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .top-three-avatar:hover {
+            transform: scale(1.05);
+        }
+
+        .top-three-avatar-glow {
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            border-radius: 50%;
+            z-index: 1;
+            opacity: 0.6;
+            filter: blur(15px);
+            animation: glowPulse 2s infinite alternate;
+        }
+
+        @keyframes glowPulse {
+            from { opacity: 0.4; transform: scale(0.95); }
+            to { opacity: 0.7; transform: scale(1.05); }
+        }
+
+        .top-three-podium {
+            position: relative;
+            width: 100%;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 10px 15px;
+            min-height: 160px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .top-three-podium:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        .top-three-rank {
+            position: absolute;
+            top: -25px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 24px;
+            z-index: 4;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            border: 3px solid white;
+        }
+
+        .top-three-name {
+            font-weight: 700;
+            font-size: 14px;
+            text-align: center;
+            margin-top: 10px;
+            color: white;
+            max-width: 100px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+        }
+
+        .top-three-stats {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            margin-top: 10px;
+            width: 100%;
+        }
+
+        .top-three-earnings {
+            font-weight: bold;
+            font-size: 20px;
+            color: white;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+        }
+
+        .top-three-referrals {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 5px;
+        }
+
+        .top-three-referrals i {
+            font-size: 10px;
+        }
+
+        /* POSITION 1 (GOLD) - ENHANCED */
+        .top-three-item.position-1 {
+            order: 2;
+            margin-bottom: 10px;
+        }
+
+        .top-three-item.position-1 .top-three-avatar {
+            border-color: gold;
+            border-width: 5px;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.6);
+        }
+
+        .top-three-item.position-1 .top-three-avatar-glow {
+            background: var(--top1-gold);
+        }
+
+        .top-three-item.position-1 .top-three-podium {
+            background: linear-gradient(to bottom, #FFD700, #FFA500, #FF8C00);
+            height: 180px;
+        }
+
+        .top-three-item.position-1 .top-three-rank {
+            background: var(--top1-gold);
+            color: #000;
+            font-size: 26px;
+            border-color: gold;
+        }
+
+        /* POSITION 2 (SILVER) - ENHANCED */
+        .top-three-item.position-2 {
+            order: 1;
+            margin-bottom: 20px;
+        }
+
+        .top-three-item.position-2 .top-three-avatar {
+            border-color: silver;
+            box-shadow: 0 0 25px rgba(192, 192, 192, 0.5);
+        }
+
+        .top-three-item.position-2 .top-three-avatar-glow {
+            background: var(--top2-silver);
+        }
+
+        .top-three-item.position-2 .top-three-podium {
+            background: linear-gradient(to bottom, #C0C0C0, #A0A0A0, #808080);
+            height: 160px;
+        }
+
+        .top-three-item.position-2 .top-three-rank {
+            background: var(--top2-silver);
+            color: #000;
+            border-color: silver;
+        }
+
+        /* POSITION 3 (BRONZE) - ENHANCED */
+        .top-three-item.position-3 {
+            order: 3;
+            margin-bottom: 30px;
+        }
+
+        .top-three-item.position-3 .top-three-avatar {
+            border-color: #CD7F32;
+            box-shadow: 0 0 25px rgba(205, 127, 50, 0.5);
+        }
+
+        .top-three-item.position-3 .top-three-avatar-glow {
+            background: var(--top3-bronze);
+        }
+
+        .top-three-item.position-3 .top-three-podium {
+            background: linear-gradient(to bottom, #CD7F32, #8B4513, #704214);
+            height: 140px;
+        }
+
+        .top-three-item.position-3 .top-three-rank {
+            background: var(--top3-bronze);
+            color: white;
+            border-color: #CD7F32;
+        }
+
+        /* Leaderboard List for positions 4-100 */
+        .leaderboard-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .leaderboard-item {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .leaderboard-item:hover {
+            transform: translateY(-3px);
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .leaderboard-item.current-user {
+            background: rgba(79, 156, 255, 0.2);
+            border: 2px solid var(--primary);
+            box-shadow: 0 0 20px rgba(79, 156, 255, 0.3);
+        }
+
+        .leaderboard-rank {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+            color: var(--text-light);
+            flex-shrink: 0;
+        }
+
+        .rank-4-10 {
+            background: linear-gradient(135deg, #4f9cff, #3b82f6);
+            color: white;
+            box-shadow: 0 0 15px rgba(79, 156, 255, 0.3);
+        }
+
+        .rank-other {
+            background: rgba(255, 255, 255, 0.15);
+            color: var(--text-light);
+        }
+
+        .leaderboard-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--primary);
+            flex-shrink: 0;
+        }
+
+        .leaderboard-user-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .leaderboard-user-name {
+            font-weight: 600;
+            margin-bottom: 4px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .leaderboard-user-username {
+            color: var(--text-muted);
+            font-size: 12px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .leaderboard-stats {
+            text-align: right;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 100px;
+            flex-shrink: 0;
+        }
+
+        .leaderboard-referrals-container {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 5px;
+            margin-bottom: 5px;
+        }
+
+        .leaderboard-referrals {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .leaderboard-earnings {
+            font-weight: bold;
+            font-size: 18px;
+            color: var(--success);
+        }
+
+        .leaderboard-earnings-usd {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .leaderboard-no-data {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+        }
+
+        .leaderboard-no-data i {
+            font-size: 48px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .leaderboard-refresh-btn {
+            margin-top: 20px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+
+        .leaderboard-refresh-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(79, 156, 255, 0.3);
+        }
+
+        .leaderboard-refresh-btn:active {
+            transform: translateY(0);
+        }
+
+        .leaderboard-my-position {
+            background: rgba(79, 156, 255, 0.2);
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 2px solid var(--primary);
+            box-shadow: 0 8px 20px rgba(79, 156, 255, 0.2);
+        }
+
+        .leaderboard-requirements {
+            background: rgba(234, 179, 8, 0.1);
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 1px solid rgba(234, 179, 8, 0.2);
+        }
+
+        /* Enhanced Stats Cards */
+        .stats-cards-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stats-card {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .stats-card:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateY(-3px);
+        }
+
+        .stats-card-value {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stats-card-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stats-card-1 .stats-card-value {
+            color: gold;
+        }
+
+        .stats-card-2 .stats-card-value {
+            color: silver;
+        }
+
+        .stats-card-3 .stats-card-value {
+            color: #CD7F32;
+        }
+
+        /* Hidden Class */
+        .hidden {
+            display: none !important;
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .card {
+                padding: 24px;
+                border-radius: 20px;
+            }
+            
+            .card-title {
+                font-size: 24px;
+            }
+            
+            .step-icon {
+                width: 36px;
+                height: 36px;
+                font-size: 16px;
+            }
+            
+            .earnings-amount {
+                font-size: 36px;
+            }
+            
+            input, .btn {
+                padding: 14px 16px;
+            }
+            
+            .telegram-user-info {
+                padding: 16px;
+            }
+            
+            .telegram-avatar {
+                width: 50px;
+                height: 50px;
+            }
+            
+            .nav-tab {
+                padding: 10px 12px;
+                font-size: 10px;
+            }
+            
+            .nav-tab i {
+                font-size: 18px;
+            }
+            
+            /* Enhanced Leaderboard responsive */
+            .top-three-container {
+                gap: 10px;
+                min-height: 220px;
+            }
+            
+            .top-three-item {
+                width: 95px;
+            }
+            
+            .top-three-avatar {
+                width: 75px;
+                height: 75px;
+            }
+            
+            .top-three-avatar-glow {
+                top: -8px;
+                left: -8px;
+                right: -8px;
+                bottom: -8px;
+            }
+            
+            .top-three-podium {
+                min-height: 140px;
+                padding: 15px 8px 12px;
+            }
+            
+            .top-three-item.position-1 .top-three-podium {
+                height: 160px;
+            }
+            
+            .top-three-item.position-2 .top-three-podium {
+                height: 140px;
+            }
+            
+            .top-three-item.position-3 .top-three-podium {
+                height: 120px;
+            }
+            
+            .top-three-rank {
+                width: 40px;
+                height: 40px;
+                font-size: 20px;
+                top: -20px;
+                border-width: 2px;
+            }
+            
+            .top-three-item.position-1 .top-three-rank {
+                font-size: 22px;
+            }
+            
+            .top-three-crown {
+                top: -30px;
+                font-size: 26px;
+            }
+            
+            .top-three-earnings {
+                font-size: 18px;
+            }
+            
+            .stats-cards-container {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+            
+            .leaderboard-rank {
+                width: 35px;
+                height: 35px;
+                font-size: 16px;
+            }
+            
+            .leaderboard-avatar {
+                width: 45px;
+                height: 45px;
+            }
+            
+            .leaderboard-stats {
+                min-width: 85px;
+            }
+            
+            .leaderboard-earnings {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Animation -->
+    <div class="bg-animation">
+        <div class="circle"></div>
+        <div class="circle"></div>
+        <div class="circle"></div>
+    </div>
+
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loader">
+            <div class="loader-circle"></div>
+            <div class="loader-circle"></div>
+            <div class="loader-circle"></div>
+        </div>
+        <h2>Connecting to Telegram...</h2>
+        <p style="color: var(--text-muted); margin-top: 10px;">Loading your account...</p>
+    </div>
+
+    <!-- Outside Telegram Message -->
+    <div class="outside-telegram-message" id="outsideTelegramMessage">
+        <div class="telegram-icon">
+            <i class="fab fa-telegram"></i>
+        </div>
+        <h2>Open in Telegram</h2>
+        <p style="color: var(--text-muted); margin: 15px 0; line-height: 1.6;">
+            This app is designed to work inside Telegram as a Mini App.
+            Please open the bot in Telegram and use the menu to launch this app.
+        </p>
+        <a href="https://t.me/WEarnHubBDBOT" class="telegram-button" target="_blank">
+            <i class="fab fa-telegram"></i> Open in Telegram
+        </a>
+        <p style="color: var(--text-muted); font-size: 12px; margin-top: 20px;">
+            If you don't have Telegram, download it first:
+        </p>
+        <div style="display: flex; gap: 10px; justify-content: center; margin-top: 10px;">
+            <a href="https://play.google.com/store/apps/details?id=org.telegram.messenger" 
+               style="color: var(--primary); font-size: 12px;" target="_blank">Android</a>
+            <a href="https://apps.apple.com/app/telegram-messenger/id686449807"
+               style="color: var(--primary); font-size: 12px;" target="_blank">iPhone</a>
+        </div>
+    </div>
+
+    <!-- Telegram FAB Button -->
+    <div class="telegram-fab" id="telegramFab">
+        <i class="fab fa-telegram"></i>
+    </div>
+
+    <!-- Main App Container -->
+    <div class="app-container" id="appContainer">
+        <!-- Telegram User Info -->
+        <div class="telegram-user-info" id="telegramUserInfo">
+            <img id="userAvatar" class="telegram-avatar" 
+                 src="https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_1280.png" 
+                 alt="User Avatar">
+            <div>
+                <div class="telegram-name" id="userDisplayName">Loading...</div>
+                <div class="telegram-username" id="userTelegramUsername">@username</div>
+            </div>
+        </div>
+
+        <!-- Progress Steps - Default Hidden -->
+        <div class="progress-container" id="progressContainer">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            
+            <div class="steps">
+                <div class="step" id="step1">
+                    <div class="step-icon">
+                        <i class="fas fa-user-check"></i>
+                    </div>
+                    <div class="step-label">Connected</div>
+                </div>
+                
+                <div class="step" id="step2">
+                    <div class="step-icon">
+                        <i class="fas fa-credit-card"></i>
+                    </div>
+                    <div class="step-label">Payment</div>
+                </div>
+                
+                <div class="step" id="step3">
+                    <div class="step-icon">
+                        <i class="fas fa-user-clock"></i>
+                    </div>
+                    <div class="step-label">Approval</div>
+                </div>
+                
+                <div class="step" id="step4">
+                    <div class="step-icon">
+                        <i class="fas fa-home"></i>
+                    </div>
+                    <div class="step-label">Dashboard</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment Page -->
+        <div class="card active" id="paymentPage">
+            <div class="card-header">
+                <div class="card-icon">
+                    <i class="fas fa-credit-card"></i>
+                </div>
+                <h1 class="card-title">Complete Registration</h1>
+                <p class="card-subtitle">Unlock all features with a one-time payment</p>
+            </div>
+            
+            <!-- User Info from Telegram -->
+            <div class="data-box">
+                <h3 style="color: var(--primary); margin-bottom: 16px;">Your Telegram Account</h3>
+                <div class="data-row">
+                    <span class="data-label">Username:</span>
+                    <span class="data-value" id="paymentUsername">@username</span>
+                </div>
+                <div class="data-row">
+                    <span class="data-label">Telegram ID:</span>
+                    <span class="data-value" id="paymentTelegramId">-</span>
+                </div>
+                <!-- Signup Bonus Display -->
+                <div class="data-row" id="signupBonusRow" style="display: none;">
+                    <span class="data-label">Signup Bonus:</span>
+                    <span class="data-value" style="color: var(--success);" id="paymentSignupBonus">৳0</span>
+                </div>
+                <div class="data-row" id="referralEarnedRow" style="display: none;">
+                    <span class="data-label">Referral Bonus:</span>
+                    <span class="data-value" style="color: var(--success);" id="paymentReferralBonus">৳0</span>
+                </div>
+            </div>
+            
+            <!-- Payment Instructions -->
+            <div class="payment-instruction">
+                <h3 style="color: var(--warning); margin-bottom: 16px;">Payment Instructions</h3>
+                <p style="margin-bottom: 16px; line-height: 1.6;">
+                    1. Send <strong id="paymentAmount">100 Taka</strong> to the following bKash Personal Number:
+                </p>
+                
+                <div class="bkash-number" id="bkashNumber">
+                    01712345678
+                </div>
+                
+                <p style="margin-bottom: 16px; line-height: 1.6;">
+                    2. After sending money, enter your Transaction ID (TrxID) below.
+                </p>
+                <p style="margin-bottom: 16px; line-height: 1.6;">
+                    3. Click "Complete Payment" after entering TrxID.
+                </p>
+            </div>
+            
+            <div class="form-group">
+                <div class="input-wrapper">
+                    <div class="input-icon">
+                        <i class="fas fa-receipt"></i>
+                    </div>
+                    <input type="text" id="transactionId" placeholder="Enter bKash Transaction ID (TrxID)">
+                </div>
+                <div class="input-hint" style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">
+                    Example: A1B2C3D4E5F6
+                </div>
+            </div>
+            
+            <button class="btn btn-success" onclick="processPayment()">
+                <i class="fas fa-check-circle"></i> Complete Payment
+            </button>
+            
+            <div style="text-align: center; margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, 0.1);">
+                <p style="color: var(--text-muted); font-size: 12px;">
+                    <i class="fas fa-shield-alt"></i> Secure payment processed by bKash
+                </p>
+            </div>
+        </div>
+
+        <!-- Admin Approval Page -->
+        <div class="card" id="adminApprovePage">
+            <div class="card-header">
+                <div class="card-icon">
+                    <i class="fas fa-user-clock"></i>
+                </div>
+                <h1 class="card-title">Pending Approval</h1>
+                <p class="card-subtitle">Your account is under review</p>
+            </div>
+            
+            <div class="status-message info">
+                <i class="fas fa-info-circle"></i>
+                <div>
+                    <strong>Thank you for your patience!</strong> Our admin team is reviewing your account.
+                    You'll receive access as soon as it's approved.
+                </div>
+            </div>
+            
+            <div style="text-align: center; padding: 20px;">
+                <div class="loader" style="width: 60px; height: 60px; margin: 0 auto 20px;">
+                    <div class="loader-circle"></div>
+                </div>
+                <p style="color: var(--text-muted);">Waiting for admin approval...</p>
+            </div>
+        </div>
+
+        <!-- Blocked Page -->
+        <div class="card" id="blockedPage">
+            <div class="card-header">
+                <div class="card-icon" style="background: rgba(239, 68, 68, 0.2); color: var(--danger);">
+                    <i class="fas fa-ban"></i>
+                </div>
+                <h1 class="card-title" style="background: linear-gradient(90deg, var(--danger), #ef4444);">Account Restricted</h1>
+                <p class="card-subtitle">Your account has been temporarily suspended</p>
+            </div>
+            
+            <div class="status-message error">
+                <i class="fas fa-exclamation-triangle"></i>
+                <div>
+                    <strong>Account Blocked:</strong> Your account has been restricted by the administrator.
+                    Please contact support for more information.
+                </div>
+            </div>
+        </div>
+
+        <!-- Home Dashboard -->
+        <div class="card" id="homePage">
+            <div class="dashboard-header">
+                <div class="user-avatar" onclick="showUserModal()">
+                    <i class="fas fa-user"></i>
+                </div>
+                <h1 class="card-title" id="welcomeTitle">Welcome!</h1>
+                <p class="card-subtitle">You're now ready to start earning</p>
+            </div>
+            
+            <!-- Total Earnings Display - শুধুমাত্র হোমপেজে দেখা যাবে -->
+            <div class="earnings-display">
+                <div class="earnings-label">Available Balance</div>
+                <div class="earnings-amount" id="totalEarningsDisplay">৳0</div>
+                
+                <!-- Available Balance in USD -->
+                <div class="currency-display">
+                    <div class="currency-amount" id="availableBalanceUSD">$0.00</div>
+                    <div class="currency-label">Available Balance (USD)</div>
+                    <div class="exchange-rate" id="availableBalanceRate">1 USD = ৳0.00</div>
+                </div>
+                
+                <div class="total-earnings-subtitle">Total Earnings</div>
+                <div class="total-earnings-amount" id="totalEarningsSmall">৳0</div>
+                
+                <!-- Total Earnings in USD -->
+                <div class="currency-display">
+                    <div class="currency-amount" id="totalEarningsUSD">$0.00</div>
+                    <div class="currency-label">Total Earnings (USD)</div>
+                    <div class="exchange-rate" id="totalEarningsRate">1 USD = ৳0.00</div>
+                </div>
+            </div>
+            
+            <!-- Tab Content Container -->
+            <div class="tab-content active" id="homeTab">
+                <!-- Home Tab is empty as per requirement -->
+                <div style="text-align: center; padding: 40px 0;">
+                    <i class="fas fa-home" style="font-size: 48px; color: var(--text-muted); opacity: 0.5; margin-bottom: 20px;"></i>
+                    <p style="color: var(--text-muted);">Welcome to your dashboard</p>
+                </div>
+            </div>
+            
+            <!-- Promo Tab -->
+            <div class="tab-content" id="promoTab">
+                <!-- Promo Code System -->
+                <div class="promo-card">
+                    <div class="promo-header">
+                        <div class="promo-icon">
+                            <i class="fas fa-gift"></i>
+                        </div>
+                        <div>
+                            <h3 style="color: var(--promo-purple); margin-bottom: 5px;">🎁 Promo Code</h3>
+                            <p style="color: var(--text-muted); font-size: 14px;">Enter promo code to earn extra bonus</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Promo Code Input -->
+                    <div class="form-group">
+                        <div class="input-wrapper">
+                            <div class="input-icon">
+                                <i class="fas fa-tag"></i>
+                            </div>
+                            <input type="text" id="promoCodeInput" placeholder="Enter promo code (10-12 characters)" maxlength="12">
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-promo" onclick="redeemPromoCode()" id="redeemPromoBtn">
+                        <i class="fas fa-gift"></i> Redeem Promo Code
+                    </button>
+                    
+                    <!-- Status Message -->
+                    <div id="promoStatusMessage" class="status-message info" style="display: none; margin-top: 15px;">
+                        <i class="fas fa-info-circle"></i>
+                        <div id="promoStatusText">Enter a promo code to redeem</div>
+                    </div>
+                    
+                    <!-- My Redeemed Promo Codes -->
+                    <div id="myPromoCodesSection" style="margin-top: 20px; display: none;">
+                        <h4 style="color: var(--primary); margin-bottom: 10px;">My Redeemed Promo Codes</h4>
+                        <div id="myPromoCodesList">
+                            <!-- Promo codes will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- How it Works -->
+                <div class="data-box" style="margin-top: 20px;">
+                    <h3 style="color: var(--promo-purple); margin-bottom: 16px;">📋 How Promo Codes Work</h3>
+                    <div style="display: flex; flex-direction: column; gap: 10px;">
+                        <div style="display: flex; align-items: flex-start; gap: 10px;">
+                            <div style="color: var(--promo-purple); font-weight: bold;">1.</div>
+                            <div style="color: var(--text-muted); font-size: 14px;">Enter a valid promo code in the field above</div>
+                        </div>
+                        <div style="display: flex; align-items: flex-start; gap: 10px;">
+                            <div style="color: var(--promo-purple); font-weight: bold;">2.</div>
+                            <div style="color: var(--text-muted); font-size: 14px;">If the code is valid and not expired, you'll receive bonus money</div>
+                        </div>
+                        <div style="display: flex; align-items: flex-start; gap: 10px;">
+                            <div style="color: var(--promo-purple); font-weight: bold;">3.</div>
+                            <div style="color: var(--text-muted); font-size: 14px;">Each promo code can only be used once per user</div>
+                        </div>
+                        <div style="display: flex; align-items: flex-start; gap: 10px;">
+                            <div style="color: var(--promo-purple); font-weight: bold;">4.</div>
+                            <div style="color: var(--text-muted); font-size: 14px;">Promo codes have limited usage and may expire</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- ============ ENHANCED LEADERBOARD TAB ============ -->
+            <div class="tab-content" id="leaderboardTab">
+                <div class="leaderboard-container">
+                    <div class="leaderboard-header">
+                        <div class="leaderboard-trophy-icon">
+                            <i class="fas fa-trophy"></i>
+                        </div>
+                        <h2 class="card-title" style="background: linear-gradient(90deg, var(--trophy-gold), var(--trophy-silver));">🏆 Leaderboard</h2>
+                        <p class="card-subtitle">Top 100 earners based on Total Earnings & Referrals</p>
+                    </div>
+                    
+                    <!-- Top 3 Stats Cards -->
+                    <div class="stats-cards-container" id="topThreeStats" style="display: none;">
+                        <div class="stats-card stats-card-1">
+                            <div class="stats-card-value" id="top1Earnings">৳0</div>
+                            <div class="stats-card-label">🥇 Top Earner</div>
+                            <div style="font-size: 10px; color: var(--text-muted); margin-top: 5px;" id="top1Referrals">0 referrals</div>
+                        </div>
+                        <div class="stats-card stats-card-2">
+                            <div class="stats-card-value" id="top2Earnings">৳0</div>
+                            <div class="stats-card-label">🥈 2nd Place</div>
+                            <div style="font-size: 10px; color: var(--text-muted); margin-top: 5px;" id="top2Referrals">0 referrals</div>
+                        </div>
+                        <div class="stats-card stats-card-3">
+                            <div class="stats-card-value" id="top3Earnings">৳0</div>
+                            <div class="stats-card-label">🥉 3rd Place</div>
+                            <div style="font-size: 10px; color: var(--text-muted); margin-top: 5px;" id="top3Referrals">0 referrals</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Top 3 Enhanced Display -->
+                    <div class="top-three-container" id="topThreeContainer">
+                        <div class="leaderboard-no-data">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            <p>Loading top 3...</p>
+                        </div>
+                    </div>
+                    
+                    <!-- My Position Card -->
+                    <div class="leaderboard-my-position" id="myPositionCard" style="display: none;">
+                        <h4 style="color: var(--primary); margin-bottom: 10px; display: flex; align-items: center; gap: 8px;">
+                            <i class="fas fa-user-check"></i> Your Position
+                        </h4>
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div style="display: flex; align-items: center; gap: 15px;">
+                                <div class="leaderboard-rank" id="myRank">-</div>
+                                <div>
+                                    <div class="leaderboard-user-name" id="myUserName">You</div>
+                                    <div class="leaderboard-user-username" id="myUserUsername">@username</div>
+                                </div>
+                            </div>
+                            <div class="leaderboard-stats">
+                                <div class="leaderboard-referrals-container">
+                                    <div class="leaderboard-referrals">
+                                        <i class="fas fa-users"></i> <span id="myReferralsCount">0</span>
+                                    </div>
+                                </div>
+                                <div class="leaderboard-earnings" id="myEarnings">৳0</div>
+                                <div class="leaderboard-earnings-usd" id="myEarningsUSD">$0.00</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Leaderboard List for positions 4-100 -->
+                    <div class="leaderboard-list" id="leaderboardList">
+                        <div class="leaderboard-no-data">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            <p>Loading leaderboard...</p>
+                        </div>
+                    </div>
+                    
+                    <button class="leaderboard-refresh-btn" onclick="loadLeaderboardData()" id="refreshLeaderboardBtn">
+                        <i class="fas fa-sync-alt"></i> Refresh Leaderboard
+                    </button>
+                    
+                    <div class="leaderboard-requirements">
+                        <h4 style="color: var(--warning); margin-bottom: 10px; display: flex; align-items: center; gap: 8px;">
+                            <i class="fas fa-info-circle"></i> Leaderboard Rules
+                        </h4>
+                        <div style="display: flex; flex-direction: column; gap: 8px;">
+                            <div style="display: flex; align-items: flex-start; gap: 10px;">
+                                <div style="color: var(--warning); font-weight: bold;">•</div>
+                                <div style="color: var(--text-muted); font-size: 13px;">Top 100 users based on <strong>Total Earnings</strong> (৳)</div>
+                            </div>
+                            <div style="display: flex; align-items: flex-start; gap: 10px;">
+                                <div style="color: var(--warning); font-weight: bold;">•</div>
+                                <div style="color: var(--text-muted); font-size: 13px;">If earnings are tied, higher <strong>Total Referrals</strong> wins</div>
+                            </div>
+                            <div style="display: flex; align-items: flex-start; gap: 10px;">
+                                <div style="color: var(--warning); font-weight: bold;">•</div>
+                                <div style="color: var(--text-muted); font-size: 13px;">Top 3 earners get special recognition with animated design</div>
+                            </div>
+                            <div style="display: flex; align-items: flex-start; gap: 10px;">
+                                <div style="color: var(--warning); font-weight: bold;">•</div>
+                                <div style="color: var(--text-muted); font-size: 13px;">Leaderboard updates in real-time</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Refer Tab -->
+            <div class="tab-content" id="referTab">
+                <!-- Referral System -->
+                <div class="data-box">
+                    <h3 style="color: var(--primary); margin-bottom: 16px;">👥 Referral System</h3>
+                    
+                    <!-- Your Referral Code -->
+                    <div class="data-row" style="flex-direction: column; align-items: flex-start; gap: 10px; padding-bottom: 15px;">
+                        <div class="data-label">Your Referral Code:</div>
+                        <div class="referral-input-group">
+                            <input type="text" id="myReferralCode" readonly class="referral-input" value="Loading...">
+                            <button class="copy-btn" onclick="copyReferralCode()" title="Copy Code">
+                                <i class="fas fa-copy"></i> Copy
+                            </button>
+                        </div>
+                        <div style="font-size: 12px; color: var(--text-muted);">
+                            Share this code with friends to earn <span id="referrerBonusAmount">৳50</span> per successful referral!
+                        </div>
+                    </div>
+                    
+                    <!-- Enter Referral Code -->
+                    <div class="data-row" style="flex-direction: column; align-items: flex-start; gap: 10px; padding-top: 15px;" id="referralEntrySection">
+                        <div class="data-label">Enter Referral Code (10-12 characters):</div>
+                        <div class="referral-input-group">
+                            <input type="text" id="enterReferralCode" 
+                                   placeholder="Enter friend's referral code" 
+                                   maxlength="12" class="referral-input">
+                            <button class="btn btn-success btn-small" onclick="submitReferralCode()" 
+                                    id="submitReferralBtn">
+                                Submit
+                            </button>
+                        </div>
+                        <div style="font-size: 12px; color: var(--text-muted);">
+                            Get <span id="referredBonusAmount">৳25</span> for entering a valid referral code!
+                        </div>
+                    </div>
+                    
+                    <!-- Signup Bonus Information -->
+                    <div class="data-row" style="flex-direction: column; align-items: flex-start; gap: 10px; padding-top: 15px; border-top: 1px solid rgba(255,255,255,0.1);">
+                        <div style="display: flex; justify-content: space-between; width: 100%;">
+                            <div>
+                                <div class="data-label">Signup Bonus:</div>
+                                <div style="color: var(--success); font-weight: 600; font-size: 18px;" id="signupBonusDisplay">৳25</div>
+                                <!-- Signup Bonus in USD -->
+                                <div class="currency-equivalent" id="signupBonusUSD">≈ $0.22 USD</div>
+                            </div>
+                            <div>
+                                <div class="data-label">Referral Bonus:</div>
+                                <div style="color: var(--success); font-weight: 600; font-size: 18px;" id="referralBonus">৳0</div>
+                                <!-- Referral Bonus in USD -->
+                                <div class="currency-equivalent" id="referralBonusUSD">≈ $0.00 USD</div>
+                            </div>
+                        </div>
+                        <div style="font-size: 12px; color: var(--text-muted);">
+                            <i class="fas fa-gift"></i> You received <span id="signupBonusAmount">৳25</span> as welcome bonus when you joined!
+                        </div>
+                    </div>
+                    
+                    <!-- Your Referrals -->
+                    <div class="data-row" style="justify-content: space-between; padding-top: 15px;">
+                        <div>
+                            <div class="data-label">Your Referrals:</div>
+                            <div style="color: var(--primary); font-weight: 600; font-size: 18px;" id="totalReferralsCount">0</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Quick Withdraw Button -->
+                <button class="btn btn-primary" onclick="openWithdrawModal()" style="margin-top: 20px;">
+                    <i class="fas fa-money-bill-wave"></i> Request Withdrawal
+                </button>
+            </div>
+            
+            <!-- Withdraw Tab -->
+            <div class="tab-content" id="withdrawTab">
+                <div class="data-box">
+                    <h3 style="color: var(--primary); margin-bottom: 16px;">💳 Withdrawal Information</h3>
+                    
+                    <div class="data-row">
+                        <span class="data-label">Total Earnings:</span>
+                        <span class="data-value" id="withdrawTotalEarnings">৳0</span>
+                    </div>
+                    <div class="data-row">
+                        <span class="data-label">Available Balance:</span>
+                        <span class="data-value" style="color: var(--success);" id="withdrawAvailableBalance">৳0</span>
+                    </div>
+                    <div class="data-row">
+                        <span class="data-label">Pending Withdrawals:</span>
+                        <span class="data-value" style="color: var(--warning);" id="withdrawPending">৳0</span>
+                    </div>
+                    <div class="data-row">
+                        <span class="data-label">Total Withdrawn:</span>
+                        <span class="data-value" style="color: var(--primary);" id="withdrawTotal">৳0</span>
+                    </div>
+                    <div class="data-row">
+                        <span class="data-label">Withdrawal Method:</span>
+                        <span class="data-value" id="withdrawMethodDisplay">Not Set</span>
+                    </div>
+                    
+                    <!-- Exchange Rate Info -->
+                    <div class="data-row" style="flex-direction: column; align-items: flex-start; gap: 5px; padding-top: 15px; border-top: 1px solid rgba(255, 255, 255, 0.1);">
+                        <div class="data-label">Current Exchange Rate:</div>
+                        <div class="data-value" id="currentExchangeRate">1 USD = ৳0.00</div>
+                        <div style="font-size: 11px; color: var(--text-muted);">
+                            <i class="fas fa-info-circle"></i> United States Dollar (USD)
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="status-message info">
+                    <i class="fas fa-info-circle"></i>
+                    <div>
+                        <strong>Withdrawal Policy:</strong> Minimum withdrawal amount is <span id="minWithdrawAmount">৳100</span>.
+                        Withdrawal requests are processed within 24-48 hours.
+                    </div>
+                </div>
+                
+                <button class="btn btn-success" onclick="openWithdrawModal()">
+                    <i class="fas fa-money-bill-wave"></i> Request Withdrawal
+                </button>
+            </div>
+        </div>
+        
+        <!-- Bottom Navigation -->
+        <div class="bottom-nav-container">
+            <div class="nav-tabs">
+                <button class="nav-tab active" onclick="switchTab('home')">
+                    <i class="fas fa-home"></i>
+                    <span>Home</span>
+                </button>
+                <button class="nav-tab" onclick="switchTab('refer')">
+                    <i class="fas fa-users"></i>
+                    <span>Refer</span>
+                </button>
+                <button class="nav-tab trophy" onclick="switchTab('leaderboard')">
+                    <i class="fas fa-trophy"></i>
+                    <span>Leaderboard</span>
+                </button>
+                <button class="nav-tab" onclick="switchTab('promo')">
+                    <i class="fas fa-gift"></i>
+                    <span>Promo</span>
+                </button>
+                <button class="nav-tab" onclick="switchTab('withdraw')">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <span>Withdraw</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Withdraw Modal -->
+    <div class="modal-overlay" id="withdrawModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="card-title" style="background: linear-gradient(90deg, var(--success), #16a34a);">Request Withdrawal</h2>
+                <button class="modal-close" onclick="closeModal('withdrawModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="payment-instruction">
+                <div class="withdraw-amount-display">
+                    <div style="color: var(--text-muted); font-size: 14px; margin-bottom: 8px;">Available Balance</div>
+                    <div style="font-size: 32px; font-weight: 700; color: var(--success);" id="availableBalance">৳0</div>
+                    <div style="font-size: 16px; color: var(--text-muted); margin-top: 5px;" id="availableBalanceModalUSD">≈ $0.00 USD</div>
+                </div>
+                
+                <div class="form-group">
+                    <div class="input-wrapper">
+                        <div class="input-icon">
+                            <i class="fas fa-money-bill-wave"></i>
+                        </div>
+                        <input type="number" id="withdrawAmount" placeholder="Enter amount (৳)" min="100" step="50">
+                    </div>
+                    <div class="input-hint" style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">
+                        Minimum withdrawal: ৳100
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <div class="input-wrapper">
+                        <div class="input-icon">
+                            <i class="fas fa-university"></i>
+                        </div>
+                        <select id="withdrawMethod">
+                            <option value="">Select Payment Method</option>
+                            <option value="bkash">bKash</option>
+                            <option value="nagad">Nagad</option>
+                            <option value="rocket">Rocket</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <div class="input-wrapper">
+                        <div class="input-icon">
+                            <i class="fas fa-mobile-alt"></i>
+                        </div>
+                        <input type="tel" id="withdrawAccount" placeholder="Account Number (e.g., 017XXXXXXXX)" maxlength="11">
+                    </div>
+                </div>
+                
+                <button class="btn btn-success" onclick="submitWithdrawRequest()" id="submitWithdrawBtn">
+                    <i class="fas fa-paper-plane"></i> Submit Withdrawal Request
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Profile Modal -->
+    <div class="modal-overlay" id="userModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="card-title" style="background: linear-gradient(90deg, var(--primary), #22c55e);">Your Profile</h2>
+                <button class="modal-close" onclick="closeModal('userModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="data-box">
+                <div class="data-row">
+                    <span class="data-label">Username:</span>
+                    <span class="data-value" id="modalUsername">-</span>
+                </div>
+                <div class="data-row">
+                    <span class="data-label">Telegram ID:</span>
+                    <span class="data-value" id="modalTelegramId">-</span>
+                </div>
+                <div class="data-row">
+                    <span class="data-label">Referral Code:</span>
+                    <span class="data-value" id="modalReferralCode">-</span>
+                </div>
+                <div class="data-row">
+                    <span class="data-label">Signup Bonus:</span>
+                    <span class="data-value" style="color: var(--success);" id="modalSignupBonus">৳0</span>
+                </div>
+                <div class="data-row">
+                    <span class="data-label">Referral Earnings:</span>
+                    <span class="data-value" style="color: var(--success);" id="modalReferralEarnings">৳0</span>
+                </div>
+                <div class="data-row">
+                    <span class="data-label">Promo Earnings:</span>
+                    <span class="data-value" style="color: var(--promo-purple);" id="modalPromoEarnings">৳0</span>
+                </div>
+                <div class="data-row">
+                    <span class="data-label">Total Earnings:</span>
+                    <span class="data-value" style="color: var(--success);" id="modalTotalEarnings">৳0</span>
+                </div>
+                <div class="data-row">
+                    <span class="data-label">Available Balance:</span>
+                    <span class="data-value" style="color: var(--success);" id="modalAvailableBalance">৳0</span>
+                </div>
+                <div class="data-row">
+                    <span class="data-label">Account Status:</span>
+                    <span class="data-value" style="color: var(--success);" id="modalStatus">Active</span>
+                </div>
+                <div class="data-row">
+                    <span class="data-label">Joined Date:</span>
+                    <span class="data-value" id="modalDate">-</span>
+                </div>
+            </div>
+            
+            <button class="btn btn-primary" onclick="closeModal('userModal')">
+                <i class="fas fa-check"></i> Close
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyCr_g8fccBmpuMSfU57F6GwyjegwUJUlbQ",
+            authDomain: "earnhubbd-fd194.firebaseapp.com",
+            projectId: "earnhubbd-fd194",
+            storageBucket: "earnhubbd-fd194.firebasestorage.app",
+            messagingSenderId: "886380158140",
+            appId: "1:886380158140:web:4c1e1ce2527fbe1a4e44b9"
+        }
+
+        // Global variables
+        let db = null;
+        let currentUser = null;
+        let userData = {
+            telegram_id: '',
+            username: '',
+            display_name: '',
+            account_status: 'pending',
+            balance: 0,
+            total_earnings: 0,
+            referral_code: '',
+            used_referral_code: '',
+            signup_bonus: 0,
+            referral_bonus: 0,
+            promo_earnings: 0,
+            total_referrals: 0,
+            referral_earnings: 0,
+            pending_withdrawals: 0,
+            total_withdrawn: 0,
+            join_date: null,
+            payment_status: 'unpaid',
+            admin_approved: false,
+            blocked: false,
+            transaction_id: '',
+            used_promo_codes: []
+        }
+
+        let systemSettings = {
+            registrationFee: 100,
+            referrerBonus: 50,
+            referredBonus: 25,
+            signupBonus: 25,
+            bkashNumber: "01712345678",
+            minWithdrawAmount: 100,
+            exchangeRate: 115.50,
+            leaderboardLimit: 100
+        }
+
+        // Leaderboard variables
+        let leaderboardData = {
+            topUsers: [],
+            userRank: null,
+            userInLeaderboard: false
+        }
+
+        // System settings unsubscribe function
+        let unsubscribeSettings = null;
+
+        // ==================== TELEGRAM AUTHENTICATION ====================
+
+        function checkTelegramEnvironment() {
+            if (!window.Telegram?.WebApp) {
+                console.log("Not running in Telegram WebApp")
+                document.getElementById('outsideTelegramMessage').classList.add('active')
+                document.getElementById('loadingScreen').classList.add('fade-out')
+                return false
+            }
+            
+            const tg = window.Telegram.WebApp;
+            
+            // Expand Mini App to full screen
+            tg.expand()
+            
+            // Set theme
+            if (tg.colorScheme === 'dark') {
+                document.body.style.background = '#0f172a'
+            }
+            
+            return true
+        }
+
+        function extractTelegramUser() {
+            try {
+                const tg = window.Telegram.WebApp;
+                
+                if (!tg.initDataUnsafe?.user) {
+                    console.error("No Telegram user data found")
+                    return null
+                }
+
+                const tgUser = tg.initDataUnsafe.user
+                console.log("Telegram user data:", tgUser)
+                
+                return {
+                    id: tgUser.id.toString(),
+                    username: tgUser.username || `user_${tgUser.id}`,
+                    first_name: tgUser.first_name || '',
+                    last_name: tgUser.last_name || '',
+                    display_name: `${tgUser.first_name || ''} ${tgUser.last_name || ''}`.trim() || tgUser.username,
+                    photo_url: tgUser.photo_url || '',
+                    is_premium: tgUser.is_premium || false
+                }
+            } catch (error) {
+                console.error("Error extracting Telegram user:", error)
+                return null
+            }
+        }
+
+        // ==================== FIREBASE INITIALIZATION ====================
+
+        async function initializeFirebase() {
+            // Dynamically load Firebase modules
+            const { initializeApp } = await import("https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js");
+            const { getFirestore } = await import("https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js");
+            
+            const app = initializeApp(firebaseConfig);
+            db = getFirestore(app);
+            
+            return { db };
+        }
+
+        // ==================== USER MANAGEMENT ====================
+
+        async function handleUserRegistration(telegramUser) {
+            try {
+                const { doc, getDoc, setDoc, updateDoc, Timestamp, arrayUnion } = await import("https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js");
+                
+                const userRef = doc(db, "users", telegramUser.id)
+                const userSnap = await getDoc(userRef)
+                
+                if (!userSnap.exists()) {
+                    // CREATE NEW USER
+                    const referralCode = generateReferralCode()
+                    const currentTimestamp = Timestamp.now()
+                    
+                    const newUser = {
+                        telegram_id: telegramUser.id,
+                        username: telegramUser.username,
+                        display_name: telegramUser.display_name,
+                        first_name: telegramUser.first_name,
+                        last_name: telegramUser.last_name,
+                        photo_url: telegramUser.photo_url,
+                        join_date: currentTimestamp,
+                        last_login: currentTimestamp,
+                        account_status: 'pending',
+                        payment_status: 'unpaid',
+                        admin_approved: false,
+                        blocked: false,
+                        balance: systemSettings.signupBonus,
+                        total_earnings: systemSettings.signupBonus,
+                        signup_bonus: systemSettings.signupBonus,
+                        referral_code: referralCode,
+                        used_referral_code: '',
+                        promo_earnings: 0,
+                        referral_bonus: 0,
+                        total_referrals: 0,
+                        referral_earnings: 0,
+                        pending_withdrawals: 0,
+                        total_withdrawn: 0,
+                        transaction_id: '',
+                        used_promo_codes: [],
+                        login_history: [{
+                            timestamp: currentTimestamp,
+                            source: 'telegram_webapp'
+                        }]
+                    }
+                    
+                    await setDoc(userRef, newUser)
+                    console.log("New user created:", telegramUser.id)
+                    
+                    // Update global userData
+                    Object.assign(userData, newUser)
+                    
+                    return { isNew: true, userData: newUser }
+                } else {
+                    // EXISTING USER
+                    const existingData = userSnap.data()
+                    const currentTimestamp = Timestamp.now()
+                    
+                    // Update user data
+                    const updatedUserData = {
+                        telegram_id: telegramUser.id,
+                        username: telegramUser.username || existingData.username || `user_${telegramUser.id}`,
+                        display_name: telegramUser.display_name || existingData.display_name || telegramUser.username,
+                        first_name: telegramUser.first_name || existingData.first_name || '',
+                        last_name: telegramUser.last_name || existingData.last_name || '',
+                        photo_url: telegramUser.photo_url || existingData.photo_url || '',
+                        join_date: existingData.join_date || currentTimestamp,
+                        last_login: currentTimestamp,
+                        account_status: existingData.account_status || 'pending',
+                        payment_status: existingData.payment_status || 'unpaid',
+                        admin_approved: existingData.admin_approved || false,
+                        blocked: existingData.blocked || false,
+                        balance: existingData.balance || 0,
+                        total_earnings: existingData.total_earnings || 0,
+                        signup_bonus: existingData.signup_bonus || 0,
+                        referral_code: existingData.referral_code || generateReferralCode(),
+                        used_referral_code: existingData.used_referral_code || '',
+                        promo_earnings: existingData.promo_earnings || 0,
+                        referral_bonus: existingData.referral_bonus || 0,
+                        total_referrals: existingData.total_referrals || 0,
+                        referral_earnings: existingData.referral_earnings || 0,
+                        pending_withdrawals: existingData.pending_withdrawals || 0,
+                        total_withdrawn: existingData.total_withdrawn || 0,
+                        transaction_id: existingData.transaction_id || '',
+                        used_promo_codes: existingData.used_promo_codes || []
+                    }
+                    
+                    // Update last login
+                    await updateDoc(userRef, {
+                        last_login: currentTimestamp,
+                        login_history: arrayUnion({
+                            timestamp: currentTimestamp,
+                            source: 'telegram_webapp'
+                        })
+                    })
+                    
+                    // Update global userData
+                    Object.assign(userData, updatedUserData)
+                    userData.last_login = currentTimestamp
+                    
+                    console.log("Existing user loaded:", telegramUser.id, userData)
+                    return { isNew: false, userData: updatedUserData }
+                }
+            } catch (error) {
+                console.error("Error in user registration:", error)
+                throw error
+            }
+        }
+
+        function generateReferralCode() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
+            let code = ''
+            const length = 10 + Math.floor(Math.random() * 3)
+            
+            for (let i = 0; i < length; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length))
+            }
+            
+            return code
+        }
+
+        // ==================== SYSTEM SETTINGS - REAL-TIME UPDATES ====================
+
+        async function initializeSystemSettings() {
+            try {
+                const { doc, onSnapshot } = await import("https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js");
+                
+                const settingsRef = doc(db, "settings", "global");
+                
+                // Set up real-time listener for system settings
+                unsubscribeSettings = onSnapshot(settingsRef, (docSnap) => {
+                    if (docSnap.exists()) {
+                        const data = docSnap.data();
+                        console.log("System settings updated:", data);
+                        
+                        // Update global system settings
+                        systemSettings.registrationFee = data.regFee !== undefined ? data.regFee : 100;
+                        systemSettings.referrerBonus = data.refBonus !== undefined ? data.refBonus : 50;
+                        systemSettings.referredBonus = data.referredBonus !== undefined ? data.referredBonus : 25;
+                        systemSettings.signupBonus = data.signupBonus !== undefined ? data.signupBonus : 25;
+                        systemSettings.bkashNumber = data.bkashNumber || "01712345678";
+                        systemSettings.minWithdrawAmount = data.minWithdraw !== undefined ? data.minWithdraw : 100;
+                        systemSettings.exchangeRate = data.exchangeRate || 115.50;
+                        systemSettings.leaderboardLimit = data.leaderboardLimit || 100;
+                        
+                        // Update ALL UI elements with new settings
+                        updateAllSystemSettingsUI();
+                        
+                        // Update currency display
+                        updateCurrencyDisplay();
+                        
+                        console.log("All UI updated with new settings");
+                    } else {
+                        console.log("No system settings found, using defaults");
+                        // Create default settings if not exists
+                        initializeDefaultSettings();
+                    }
+                }, (error) => {
+                    console.error("Error listening to settings:", error);
+                });
+                
+            } catch (error) {
+                console.error("Error initializing system settings:", error);
+            }
+        }
+
+        async function initializeDefaultSettings() {
+            try {
+                const { doc, setDoc } = await import("https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js");
+                
+                const settingsRef = doc(db, "settings", "global");
+                await setDoc(settingsRef, systemSettings);
+                console.log("Default settings created");
+            } catch (error) {
+                console.error("Error creating default settings:", error);
+            }
+        }
+
+        function updateAllSystemSettingsUI() {
+            // Payment Page
+            document.getElementById('paymentAmount').textContent = `${systemSettings.registrationFee} Taka`;
+            document.getElementById('bkashNumber').textContent = systemSettings.bkashNumber;
+            
+            // Update payment page signup bonus
+            if (systemSettings.signupBonus > 0) {
+                document.getElementById('signupBonusRow').style.display = 'flex';
+                document.getElementById('paymentSignupBonus').textContent = `৳${systemSettings.signupBonus}`;
+            } else {
+                document.getElementById('signupBonusRow').style.display = 'none';
+            }
+            
+            // Withdraw Tab
+            document.getElementById('minWithdrawAmount').textContent = `৳${systemSettings.minWithdrawAmount}`;
+            
+            // Refer Tab
+            document.getElementById('referrerBonusAmount').textContent = `৳${systemSettings.referrerBonus}`;
+            document.getElementById('referredBonusAmount').textContent = `৳${systemSettings.referredBonus}`;
+            document.getElementById('signupBonusAmount').textContent = `৳${systemSettings.signupBonus}`;
+            
+            // Update signup bonus display in refer tab
+            const signupBonusEl = document.getElementById('signupBonusDisplay');
+            if (signupBonusEl) {
+                signupBonusEl.textContent = `৳${systemSettings.signupBonus}`;
+            }
+            
+            // Withdraw Modal
+            const withdrawHint = document.querySelector('#withdrawModal .input-hint');
+            if (withdrawHint) {
+                withdrawHint.textContent = `Minimum withdrawal: ৳${systemSettings.minWithdrawAmount}`;
+            }
+            
+            // Update withdraw amount input min value
+            const withdrawAmountInput = document.getElementById('withdrawAmount');
+            if (withdrawAmountInput) {
+                withdrawAmountInput.min = systemSettings.minWithdrawAmount;
+                withdrawAmountInput.placeholder = `Enter amount (৳) - Minimum: ${systemSettings.minWithdrawAmount}`;
+            }
+        }
+
+        // ==================== CURRENCY CONVERSION ====================
+
+        function convertBDTtoUSD(bdtAmount) {
+            return (bdtAmount / systemSettings.exchangeRate).toFixed(2);
+        }
+
+        function updateCurrencyDisplay() {
+            // Update Available Balance in USD
+            const availableBalanceBDT = userData.balance || 0;
+            const availableBalanceUSD = convertBDTtoUSD(availableBalanceBDT);
+            document.getElementById('availableBalanceUSD').textContent = `$${availableBalanceUSD}`;
+            document.getElementById('availableBalanceRate').textContent = `1 USD = ৳${systemSettings.exchangeRate.toFixed(2)}`;
+            
+            // Update Total Earnings in USD
+            const totalEarningsBDT = userData.total_earnings || 0;
+            const totalEarningsUSD = convertBDTtoUSD(totalEarningsBDT);
+            document.getElementById('totalEarningsUSD').textContent = `$${totalEarningsUSD}`;
+            document.getElementById('totalEarningsRate').textContent = `1 USD = ৳${systemSettings.exchangeRate.toFixed(2)}`;
+            
+            // Update Signup Bonus in USD
+            const signupBonusBDT = userData.signup_bonus || 0;
+            const signupBonusUSD = convertBDTtoUSD(signupBonusBDT);
+            document.getElementById('signupBonusUSD').textContent = `≈ $${signupBonusUSD} USD`;
+            
+            // Update Referral Bonus in USD
+            const referralBonusBDT = userData.referral_bonus || 0;
+            const referralBonusUSD = convertBDTtoUSD(referralBonusBDT);
+            document.getElementById('referralBonusUSD').textContent = `≈ $${referralBonusUSD} USD`;
+            
+            // Update Withdraw Modal USD
+            document.getElementById('availableBalanceModalUSD').textContent = `≈ $${convertBDTtoUSD(availableBalanceBDT)} USD`;
+            
+            // Update Exchange Rate in Withdraw Tab
+            document.getElementById('currentExchangeRate').textContent = `1 USD = ৳${systemSettings.exchangeRate.toFixed(2)}`;
+        }
+
+        // ==================== UI FUNCTIONS ====================
+
+        function updateTelegramUserUI(telegramUser) {
+            // Update avatar
+            const avatarEl = document.getElementById('userAvatar')
+            if (telegramUser.photo_url) {
+                avatarEl.src = telegramUser.photo_url
+            }
+            
+            // Update display name
+            document.getElementById('userDisplayName').textContent = telegramUser.display_name
+            document.getElementById('userTelegramUsername').textContent = `@${telegramUser.username}`
+            document.getElementById('paymentUsername').textContent = `@${telegramUser.username}`
+            document.getElementById('paymentTelegramId').textContent = telegramUser.id
+            
+            // Update signup bonus display
+            if (systemSettings.signupBonus > 0) {
+                document.getElementById('signupBonusRow').style.display = 'flex';
+                document.getElementById('paymentSignupBonus').textContent = `৳${systemSettings.signupBonus}`;
+            }
+        }
+
+        function showPage(pageName) {
+            // Hide all pages
+            document.querySelectorAll('.card').forEach(card => {
+                card.classList.remove('active')
+            })
+            
+            // Show requested page
+            document.getElementById(pageName).classList.add('active')
+            
+            // Control Progress Steps visibility
+            const progressContainer = document.getElementById('progressContainer');
+            if (pageName === 'homePage') {
+                progressContainer.style.display = 'none';
+            } else {
+                progressContainer.style.display = 'block';
+            }
+        }
+
+        function updateProgress(stepNumber) {
+            const steps = document.querySelectorAll('.step')
+            
+            // Reset all steps
+            steps.forEach(step => {
+                step.classList.remove('active', 'completed')
+            })
+            
+            // Mark previous steps as completed
+            for (let i = 0; i < stepNumber; i++) {
+                if (i < steps.length) {
+                    steps[i].classList.add('completed')
+                }
+            }
+            
+            // Mark current step as active
+            if (stepNumber < steps.length) {
+                steps[stepNumber].classList.add('active')
+            }
+            
+            // Update progress bar
+            const progressPercentage = ((stepNumber + 1) / steps.length) * 100
+            document.getElementById('progressFill').style.width = `${progressPercentage}%`
+        }
+
+        async function determineUserState() {
+            if (!currentUser) return
+            
+            console.log("Determining user state for:", currentUser.id)
+            console.log("Current userData:", userData)
+            
+            // First, refresh user data from database
+            await loadUserDataFromDB()
+            
+            console.log("User data after refresh:", userData)
+            
+            if (userData.blocked) {
+                console.log("User is blocked")
+                showPage('blockedPage')
+                updateProgress(0)
+            } else if (userData.payment_status !== 'paid') {
+                // User needs to pay
+                console.log("User needs to pay")
+                showPage('paymentPage')
+                updateProgress(1)
+            } else if (userData.payment_status === 'paid' && !userData.admin_approved) {
+                // Waiting for admin approval
+                console.log("Waiting for admin approval")
+                showPage('adminApprovePage')
+                updateProgress(2)
+            } else if (userData.payment_status === 'paid' && userData.admin_approved && userData.account_status === 'active') {
+                // Active user - show dashboard
+                console.log("User is active, showing dashboard")
+                showPage('homePage')
+                updateProgress(3)
+                loadDashboardData()
+                loadLeaderboardData()
+            } else {
+                // Default fallback
+                console.log("Default fallback to payment page")
+                showPage('paymentPage')
+                updateProgress(1)
+            }
+        }
+
+        async function loadUserDataFromDB() {
+            if (!currentUser || !db) return
+            
+            try {
+                const { doc, getDoc } = await import("https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js");
+                
+                const userRef = doc(db, "users", currentUser.id)
+                const userSnap = await getDoc(userRef)
+                
+                if (userSnap.exists()) {
+                    const data = userSnap.data()
+                    
+                    // Update global userData with ALL fields
+                    Object.assign(userData, {
+                        telegram_id: data.telegram_id || currentUser.id,
+                        username: data.username || currentUser.username,
+                        display_name: data.display_name || currentUser.display_name,
+                        account_status: data.account_status || 'pending',
+                        payment_status: data.payment_status || 'unpaid',
+                        admin_approved: data.admin_approved || false,
+                        blocked: data.blocked || false,
+                        balance: data.balance || 0,
+                        total_earnings: data.total_earnings || 0,
+                        signup_bonus: data.signup_bonus || 0,
+                        promo_earnings: data.promo_earnings || 0,
+                        referral_code: data.referral_code || '',
+                        used_referral_code: data.used_referral_code || '',
+                        referral_bonus: data.referral_bonus || 0,
+                        total_referrals: data.total_referrals || 0,
+                        referral_earnings: data.referral_earnings || 0,
+                        pending_withdrawals: data.pending_withdrawals || 0,
+                        total_withdrawn: data.total_withdrawn || 0,
+                        transaction_id: data.transaction_id || '',
+                        used_promo_codes: data.used_promo_codes || [],
+                        join_date: data.join_date || null
+                    })
+                    
+                    console.log("User data loaded from DB:", userData)
+                }
+            } catch (error) {
+                console.error("Error loading user data from DB:", error)
+            }
+        }
+
+        // ==================== PAYMENT PROCESSING ====================
+
+        window.processPayment = async function() {
+            const transactionId = document.getElementById('transactionId').value.trim()
+            
+            if (!transactionId) {
+                alert("Please enter your bKash Transaction ID")
+                return
+            }
+            
+            if (transactionId.length < 8) {
+                alert("Please enter a valid Transaction ID (minimum 8 characters)")
+                return
+            }
+            
+            // Dynamically import Firebase modules
+            const { collection, query, where, getDocs, doc, updateDoc, addDoc, Timestamp } = await import("https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js");
+            
+            // Check for duplicate transaction ID
+            const paymentsRef = collection(db, "payments")
+            const q = query(paymentsRef, where("transaction_id", "==", transactionId))
+            const querySnapshot = await getDocs(q)
+            
+            if (!querySnapshot.empty) {
+                alert("This Transaction ID has already been used. Please enter a unique Transaction ID.")
+                return
+            }
+            
+            try {
+                const userRef = doc(db, "users", currentUser.id)
+                const currentTimestamp = Timestamp.now()
+                
+                // Update user payment status
+                await updateDoc(userRef, { 
+                    payment_status: "paid",
+                    transaction_id: transactionId,
+                    payment_date: currentTimestamp
+                })
+                
+                // Create payment record
+                await addDoc(paymentsRef, {
+                    telegram_id: currentUser.id,
+                    transaction_id: transactionId,
+                    amount: systemSettings.registrationFee,
+                    method: 'bKash',
+                    status: 'completed',
+                    timestamp: currentTimestamp
+                })
+                
+                // Update local data
+                userData.payment_status = 'paid'
+                userData.transaction_id = transactionId
+                
+                alert("Payment verified successfully! Your account is now pending admin approval.")
+                
+                // Move to approval page
+                showPage('adminApprovePage')
+                updateProgress(2)
+                
+            } catch (error) {
+                console.error("Payment error:", error)
+                alert("Error updating payment status: " + error.message)
+            }
+        }
+
+        // ==================== DASHBOARD FUNCTIONS ====================
+
+        async function loadDashboardData() {
+            if (!currentUser) return
+            
+            // Refresh data from database
+            await loadUserDataFromDB()
+            
+            // Update UI
+            updateDashboardUI()
+            loadUserPromoCodes()
+        }
+
+        function updateDashboardUI() {
+            // Update earnings display
+            document.getElementById('totalEarningsDisplay').textContent = `৳${userData.balance.toFixed(2)}`
+            document.getElementById('totalEarningsSmall').textContent = `৳${userData.total_earnings.toFixed(2)}`
+            
+            // Update withdraw tab
+            document.getElementById('withdrawTotalEarnings').textContent = `৳${userData.total_earnings.toFixed(2)}`
+            document.getElementById('withdrawAvailableBalance').textContent = `৳${userData.balance.toFixed(2)}`
+            document.getElementById('withdrawPending').textContent = `৳${userData.pending_withdrawals.toFixed(2)}`
+            document.getElementById('withdrawTotal').textContent = `৳${userData.total_withdrawn.toFixed(2)}`
+            
+            // Update available balance in modal
+            document.getElementById('availableBalance').textContent = `৳${userData.balance.toFixed(2)}`
+            
+            // Update referral system
+            updateReferralUI()
+            
+            // Update currency display
+            updateCurrencyDisplay()
+            
+            // Update welcome title
+            document.getElementById('welcomeTitle').textContent = `Welcome, ${currentUser.display_name}!`
+            
+            // Update profile modal
+            document.getElementById('modalPromoEarnings').textContent = `৳${userData.promo_earnings || 0}`
+        }
+
+        function updateReferralUI() {
+            // Update referral code display
+            const referralCodeInput = document.getElementById('myReferralCode')
+            if (referralCodeInput && userData.referral_code) {
+                referralCodeInput.value = userData.referral_code
+            }
+            
+            // Update signup bonus display
+            const signupBonusEl = document.getElementById('signupBonusDisplay')
+            if (signupBonusEl) {
+                signupBonusEl.textContent = `৳${systemSettings.signupBonus}`
+            }
+            
+            // Update referral bonus
+            const referralBonusEl = document.getElementById('referralBonus')
+            if (referralBonusEl) {
+                referralBonusEl.textContent = `৳${userData.referral_bonus || 0}`
+            }
+            
+            // Update total referrals count
+            const totalReferralsEl = document.getElementById('totalReferralsCount')
+            if (totalReferralsEl) {
+                totalReferralsEl.textContent = userData.total_referrals || 0
+            }
+            
+            // Show/hide referral entry section
+            const referralEntrySection = document.getElementById('referralEntrySection')
+            if (referralEntrySection) {
+                if (userData.used_referral_code) {
+                    referralEntrySection.style.display = 'none'
+                } else {
+                    referralEntrySection.style.display = 'flex'
+                }
+            }
+        }
+
+        // ==================== PROMO CODE SYSTEM ====================
+
+        async function loadUserPromoCodes() {
+            try {
+                const { collection, query, where, getDocs, orderBy } = await import("https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js");
+                
+                // Load user's redeemed promo codes
+                const promoUsageRef = collection(db, "promo_usage")
+                const q = query(
+                    promoUsageRef, 
+                    where("telegram_id", "==", currentUser.id),
+                    orderBy("redeemed_at", "desc")
+                )
+                
+                const querySnapshot = await getDocs(q)
+                
+                if (!querySnapshot.empty) {
+                    const promoList = document.getElementById('myPromoCodesList')
+                    const section = document.getElementById('myPromoCodesSection')
+                    
+                    promoList.innerHTML = ''
+                    section.style.display = 'block'
+                    
+                    querySnapshot.forEach(doc => {
+                        const data = doc.data()
+                        const promoCode = data.promo_code
+                        const amount = data.amount || 0
+                        const redeemedAt = data.redeemed_at?.seconds ? 
+                            new Date(data.redeemed_at.seconds * 1000).toLocaleDateString() : 'Unknown date'
+                        
+                        const promoItem = document.createElement('div')
+                        promoItem.className = 'promo-detail-row'
+                        promoItem.innerHTML = `
+                            <div>
+                                <div style="font-weight: 600; color: var(--promo-purple);">${promoCode}</div>
+                                <div style="font-size: 11px; color: var(--text-muted);">Redeemed: ${redeemedAt}</div>
+                            </div>
+                            <div style="color: var(--success); font-weight: bold;">+৳${amount}</div>
+                        `
+                        
+                        promoList.appendChild(promoItem)
+                    })
+                }
+            } catch (error) {
+                console.error("Error loading user promo codes:", error)
+            }
+        }
+
+        window.redeemPromoCode = async function() {
+            const promoCode = document.getElementById('promoCodeInput').value.trim()
+            const redeemBtn = document.getElementById('redeemPromoBtn')
+            const statusMsg = document.getElementById('promoStatusMessage')
+            const statusText = document.getElementById('promoStatusText')
+            
+            if (!promoCode) {
+                showPromoStatus("Please enter a promo code", "error")
+                return
+            }
+            
+            if (promoCode.length < 10 || promoCode.length > 12) {
+                showPromoStatus("Promo code must be 10-12 characters", "error")
+                return
+            }
+            
+            // Check if user already used this promo code
+            if (userData.used_promo_codes && userData.used_promo_codes.includes(promoCode)) {
+                showPromoStatus("You have already used this promo code!", "error")
+                return
+            }
+            
+            redeemBtn.disabled = true
+            redeemBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Checking...'
+            
+            try {
+                const { collection, query, where, getDocs, doc, updateDoc, addDoc, increment, Timestamp } = await import("https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js");
+                
+                // Check if promo code exists and is active
+                const promoCodesRef = collection(db, "promo_codes")
+                const q = query(
+                    promoCodesRef, 
+                    where("code", "==", promoCode)
+                )
+                
+                const querySnapshot = await getDocs(q)
+                
+                if (querySnapshot.empty) {
+                    showPromoStatus("Invalid promo code", "error")
+                    redeemBtn.disabled = false
+                    redeemBtn.innerHTML = '<i class="fas fa-gift"></i> Redeem Promo Code'
+                    return
+                }
+                
+                // Get promo code data
+                const promoDoc = querySnapshot.docs[0]
+                const promoData = promoDoc.data()
+                const promoId = promoDoc.id
+                
+                // Check if promo code is active
+                if (!promoData.is_active) {
+                    showPromoStatus("This promo code is inactive", "error")
+                    redeemBtn.disabled = false
+                    redeemBtn.innerHTML = '<i class="fas fa-gift"></i> Redeem Promo Code'
+                    return
+                }
+                
+                // Check if usage limit exceeded
+                if (promoData.used_count >= promoData.max_uses) {
+                    showPromoStatus("This promo code has reached its usage limit", "error")
+                    redeemBtn.disabled = false
+                    redeemBtn.innerHTML = '<i class="fas fa-gift"></i> Redeem Promo Code'
+                    return
+                }
+                
+                // Check expiration date
+                if (promoData.expires_at && promoData.is_active) {
+                    const expiresAt = new Date(promoData.expires_at.seconds * 1000)
+                    const now = new Date()
+                    if (now.getTime() > expiresAt.getTime()) {
+                        showPromoStatus("This promo code has expired", "error")
+                        redeemBtn.disabled = false
+                        redeemBtn.innerHTML = '<i class="fas fa-gift"></i> Redeem Promo Code'
+                        return
+                    }
+                }
+                
+                // Update promo code usage
+                await updateDoc(doc(db, "promo_codes", promoId), {
+                    used_count: increment(1),
+                    last_used: Timestamp.now()
+                })
+                
+                // Create promo usage record
+                await addDoc(collection(db, "promo_usage"), {
+                    telegram_id: currentUser.id,
+                    username: currentUser.username,
+                    promo_code: promoCode,
+                    amount: promoData.amount_per_user,
+                    redeemed_at: Timestamp.now()
+                })
+                
+                // Update user's balance and earnings
+                const userRef = doc(db, "users", currentUser.id)
+                const amount = promoData.amount_per_user || 0
+                
+                await updateDoc(userRef, {
+                    balance: increment(amount),
+                    total_earnings: increment(amount),
+                    promo_earnings: increment(amount),
+                    used_promo_codes: [...(userData.used_promo_codes || []), promoCode]
+                })
+                
+                // Update local data
+                userData.balance += amount
+                userData.total_earnings += amount
+                userData.promo_earnings += amount
+                userData.used_promo_codes = [...(userData.used_promo_codes || []), promoCode]
+                
+                // Update UI
+                updateDashboardUI()
+                loadUserPromoCodes()
+                
+                // Clear input
+                document.getElementById('promoCodeInput').value = ''
+                
+                showPromoStatus(`🎉 Success! You received ৳${amount} from promo code!`, "success")
+                
+            } catch (error) {
+                console.error("Promo code error:", error)
+                showPromoStatus("Error redeeming promo code: " + error.message, "error")
+            }
+            
+            redeemBtn.disabled = false
+            redeemBtn.innerHTML = '<i class="fas fa-gift"></i> Redeem Promo Code'
+        }
+
+        function showPromoStatus(message, type = "info") {
+            const statusMsg = document.getElementById('promoStatusMessage')
+            const statusText = document.getElementById('promoStatusText')
+            const statusIcon = statusMsg.querySelector('i')
+            
+            statusText.textContent = message
+            
+            // Update styling based on type
+            statusMsg.className = 'status-message'
+            if (type === 'success') {
+                statusMsg.classList.add('success')
+                statusIcon.className = 'fas fa-check-circle'
+            } else if (type === 'error') {
+                statusMsg.classList.add('error')
+                statusIcon.className = 'fas fa-exclamation-circle'
+            } else if (type === 'warning') {
+                statusMsg.classList.add('warning')
+                statusIcon.className = 'fas fa-exclamation-triangle'
+            } else {
+                statusMsg.classList.add('promo')
+                statusIcon.className = 'fas fa-info-circle'
+            }
+            
+            statusMsg.style.display = 'flex'
+            
+            // Auto hide after 5 seconds for success/error
+            if (type === 'success' || type === 'error') {
+                setTimeout(() => {
+                    statusMsg.style.display = 'none'
+                }, 5000)
+            }
+        }
+
+        // ============ ENHANCED LEADERBOARD SYSTEM ============
+
+        async function loadLeaderboardData() {
+            try {
+                const refreshBtn = document.getElementById('refreshLeaderboardBtn');
+                refreshBtn.disabled = true;
+                refreshBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading...';
+                
+                // Import Firebase modules
+                const { collection, query, orderBy, limit, getDocs } = await import("https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js");
+                
+                // Get ALL users sorted by total_earnings (descending)
+                const usersRef = collection(db, "users");
+                
+                // Simple query: Get top 100 users by total_earnings
+                const leaderboardQuery = query(
+                    usersRef,
+                    orderBy("total_earnings", "desc"),
+                    limit(systemSettings.leaderboardLimit)
+                );
+                
+                const snapshot = await getDocs(leaderboardQuery);
+                
+                // Clear previous data
+                leaderboardData.topUsers = [];
+                
+                // Process each user
+                snapshot.forEach((doc, index) => {
+                    const data = doc.data();
+                    // Only include users with total_earnings
+                    if (data.total_earnings !== undefined) {
+                        leaderboardData.topUsers.push({
+                            id: doc.id,
+                            rank: index + 1,
+                            telegram_id: data.telegram_id,
+                            username: data.username || `user_${data.telegram_id}`,
+                            display_name: data.display_name || data.username || `User ${data.telegram_id}`,
+                            photo_url: data.photo_url || 'https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_1280.png',
+                            total_earnings: data.total_earnings || 0,
+                            total_referrals: data.total_referrals || 0,
+                            referral_earnings: data.referral_earnings || 0,
+                            balance: data.balance || 0
+                        });
+                    }
+                });
+                
+                console.log("Enhanced Leaderboard data loaded:", leaderboardData.topUsers.length, "users");
+                
+                // Find current user's rank
+                findUserRank();
+                
+                // Update UI
+                updateEnhancedLeaderboardUI();
+                
+                refreshBtn.disabled = false;
+                refreshBtn.innerHTML = '<i class="fas fa-sync-alt"></i> Refresh Leaderboard';
+                
+            } catch (error) {
+                console.error("Error loading leaderboard:", error);
+                const refreshBtn = document.getElementById('refreshLeaderboardBtn');
+                refreshBtn.disabled = false;
+                refreshBtn.innerHTML = '<i class="fas fa-sync-alt"></i> Refresh Leaderboard';
+                
+                // Show error
+                document.getElementById('topThreeContainer').innerHTML = `
+                    <div class="leaderboard-no-data">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <p>Error loading leaderboard</p>
+                        <p style="font-size: 12px; color: var(--danger);">${error.message}</p>
+                    </div>
+                `;
+                
+                document.getElementById('leaderboardList').innerHTML = `
+                    <div class="leaderboard-no-data">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <p>Please try again</p>
+                    </div>
+                `;
+            }
+        }
+
+        function findUserRank() {
+            leaderboardData.userRank = null;
+            leaderboardData.userInLeaderboard = false;
+            
+            if (!currentUser) return;
+            
+            const userIndex = leaderboardData.topUsers.findIndex(user => user.telegram_id === currentUser.id);
+            
+            if (userIndex !== -1) {
+                leaderboardData.userRank = userIndex + 1;
+                leaderboardData.userInLeaderboard = true;
+                console.log("User rank found:", leaderboardData.userRank);
+            } else {
+                console.log("User not in top 100");
+            }
+        }
+
+        function updateEnhancedLeaderboardUI() {
+            const topThreeContainer = document.getElementById('topThreeContainer');
+            const leaderboardList = document.getElementById('leaderboardList');
+            const myPositionCard = document.getElementById('myPositionCard');
+            const topThreeStats = document.getElementById('topThreeStats');
+            
+            // Clear previous content
+            topThreeContainer.innerHTML = '';
+            leaderboardList.innerHTML = '';
+            
+            if (leaderboardData.topUsers.length === 0) {
+                topThreeContainer.innerHTML = `
+                    <div class="leaderboard-no-data">
+                        <i class="fas fa-trophy"></i>
+                        <p>No users in leaderboard yet</p>
+                    </div>
+                `;
+                leaderboardList.innerHTML = `
+                    <div class="leaderboard-no-data">
+                        <p>Be the first to join the leaderboard!</p>
+                    </div>
+                `;
+                myPositionCard.style.display = 'none';
+                topThreeStats.style.display = 'none';
+                return;
+            }
+            
+            // Display Top 3 Stats Cards
+            const topThreeUsers = leaderboardData.topUsers.slice(0, 3);
+            if (topThreeUsers.length >= 3) {
+                topThreeStats.style.display = 'grid';
+                document.getElementById('top1Earnings').textContent = `৳${topThreeUsers[0].total_earnings.toFixed(2)}`;
+                document.getElementById('top1Referrals').textContent = `${topThreeUsers[0].total_referrals || 0} referrals`;
+                document.getElementById('top2Earnings').textContent = `৳${topThreeUsers[1].total_earnings.toFixed(2)}`;
+                document.getElementById('top2Referrals').textContent = `${topThreeUsers[1].total_referrals || 0} referrals`;
+                document.getElementById('top3Earnings').textContent = `৳${topThreeUsers[2].total_earnings.toFixed(2)}`;
+                document.getElementById('top3Referrals').textContent = `${topThreeUsers[2].total_referrals || 0} referrals`;
+            } else {
+                topThreeStats.style.display = 'none';
+            }
+            
+            // Create container for top 3
+            const topThreeHTML = document.createElement('div');
+            topThreeHTML.className = 'top-three-container';
+            
+            // Position 2 (Silver - Left)
+            if (topThreeUsers[1]) {
+                const user = topThreeUsers[1];
+                topThreeHTML.innerHTML += `
+                    <div class="top-three-item position-2">
+                        <div class="top-three-crown">
+                            <i class="fas fa-crown"></i>
+                        </div>
+                        <div class="top-three-avatar-container">
+                            <div class="top-three-avatar-glow"></div>
+                            <img src="${user.photo_url}" 
+                                 class="top-three-avatar" alt="${user.display_name}"
+                                 onerror="this.src='https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_1280.png'">
+                        </div>
+                        <div class="top-three-rank">2</div>
+                        <div class="top-three-podium">
+                            <div class="top-three-name" title="${user.display_name}">${user.display_name}</div>
+                            <div class="top-three-stats">
+                                <div class="top-three-earnings">৳${user.total_earnings.toFixed(2)}</div>
+                                <div class="top-three-referrals">
+                                    <i class="fas fa-users"></i> ${user.total_referrals || 0} referrals
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Position 1 (Gold - Center)
+            if (topThreeUsers[0]) {
+                const user = topThreeUsers[0];
+                topThreeHTML.innerHTML += `
+                    <div class="top-three-item position-1">
+                        <div class="top-three-crown">
+                            <i class="fas fa-crown"></i>
+                        </div>
+                        <div class="top-three-avatar-container">
+                            <div class="top-three-avatar-glow"></div>
+                            <img src="${user.photo_url}" 
+                                 class="top-three-avatar" alt="${user.display_name}"
+                                 onerror="this.src='https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_1280.png'">
+                        </div>
+                        <div class="top-three-rank">1</div>
+                        <div class="top-three-podium">
+                            <div class="top-three-name" title="${user.display_name}">${user.display_name}</div>
+                            <div class="top-three-stats">
+                                <div class="top-three-earnings">৳${user.total_earnings.toFixed(2)}</div>
+                                <div class="top-three-referrals">
+                                    <i class="fas fa-users"></i> ${user.total_referrals || 0} referrals
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Position 3 (Bronze - Right)
+            if (topThreeUsers[2]) {
+                const user = topThreeUsers[2];
+                topThreeHTML.innerHTML += `
+                    <div class="top-three-item position-3">
+                        <div class="top-three-crown">
+                            <i class="fas fa-crown"></i>
+                        </div>
+                        <div class="top-three-avatar-container">
+                            <div class="top-three-avatar-glow"></div>
+                            <img src="${user.photo_url}" 
+                                 class="top-three-avatar" alt="${user.display_name}"
+                                 onerror="this.src='https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_1280.png'">
+                        </div>
+                        <div class="top-three-rank">3</div>
+                        <div class="top-three-podium">
+                            <div class="top-three-name" title="${user.display_name}">${user.display_name}</div>
+                            <div class="top-three-stats">
+                                <div class="top-three-earnings">৳${user.total_earnings.toFixed(2)}</div>
+                                <div class="top-three-referrals">
+                                    <i class="fas fa-users"></i> ${user.total_referrals || 0} referrals
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            topThreeContainer.appendChild(topThreeHTML);
+            
+            // Display positions 4-100
+            const otherUsers = leaderboardData.topUsers.slice(3);
+            
+            if (otherUsers.length > 0) {
+                otherUsers.forEach(user => {
+                    const earningsUSD = convertBDTtoUSD(user.total_earnings);
+                    const userItem = document.createElement('div');
+                    userItem.className = 'leaderboard-item';
+                    
+                    // Add current-user class if this is the logged-in user
+                    if (currentUser && user.telegram_id === currentUser.id) {
+                        userItem.classList.add('current-user');
+                    }
+                    
+                    // Special styling for positions 4-10
+                    const rankClass = user.rank <= 10 ? 'rank-4-10' : 'rank-other';
+                    
+                    userItem.innerHTML = `
+                        <div class="leaderboard-rank ${rankClass}">
+                            ${user.rank}
+                        </div>
+                        <img src="${user.photo_url}" 
+                             class="leaderboard-avatar" alt="${user.display_name}"
+                             onerror="this.src='https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_1280.png'">
+                        <div class="leaderboard-user-info">
+                            <div class="leaderboard-user-name" title="${user.display_name}">${user.display_name}</div>
+                            <div class="leaderboard-user-username" title="@${user.username}">@${user.username}</div>
+                        </div>
+                        <div class="leaderboard-stats">
+                            <div class="leaderboard-referrals-container">
+                                <div class="leaderboard-referrals">
+                                    <i class="fas fa-users"></i> ${user.total_referrals || 0}
+                                </div>
+                            </div>
+                            <div class="leaderboard-earnings">৳${user.total_earnings.toFixed(2)}</div>
+                            <div class="leaderboard-earnings-usd">$${earningsUSD}</div>
+                        </div>
+                    `;
+                    
+                    leaderboardList.appendChild(userItem);
+                });
+            } else {
+                leaderboardList.innerHTML = `
+                    <div class="leaderboard-no-data">
+                        <i class="fas fa-list-ol"></i>
+                        <p>No other users in leaderboard</p>
+                    </div>
+                `;
+            }
+            
+            // Update My Position Card
+            if (currentUser) {
+                myPositionCard.style.display = 'block';
+                
+                if (leaderboardData.userInLeaderboard) {
+                    document.getElementById('myRank').textContent = leaderboardData.userRank;
+                    document.getElementById('myRank').className = `leaderboard-rank ${leaderboardData.userRank <= 10 ? 'rank-4-10' : 'rank-other'}`;
+                    document.getElementById('myReferralsCount').textContent = userData.total_referrals || 0;
+                } else {
+                    document.getElementById('myRank').textContent = "100+";
+                    document.getElementById('myRank').className = "leaderboard-rank rank-other";
+                    document.getElementById('myReferralsCount').textContent = userData.total_referrals || 0;
+                }
+                
+                document.getElementById('myUserName').textContent = currentUser.display_name;
+                document.getElementById('myUserUsername').textContent = `@${currentUser.username}`;
+                document.getElementById('myEarnings').textContent = `৳${userData.total_earnings?.toFixed(2) || '0.00'}`;
+                document.getElementById('myEarningsUSD').textContent = `$${convertBDTtoUSD(userData.total_earnings || 0)}`;
+            } else {
+                myPositionCard.style.display = 'none';
+            }
+        }
+
+        // ==================== REFERRAL SYSTEM ====================
+
+        window.copyReferralCode = function() {
+            const referralCodeInput = document.getElementById('myReferralCode')
+            if (!referralCodeInput || !referralCodeInput.value || referralCodeInput.value === 'Loading...') {
+                alert("Referral code not loaded yet")
+                return
+            }
+            
+            referralCodeInput.select()
+            referralCodeInput.setSelectionRange(0, 99999)
+            
+            try {
+                navigator.clipboard.writeText(referralCodeInput.value)
+                
+                // Show success feedback
+                const originalValue = referralCodeInput.value
+                referralCodeInput.value = "Copied!"
+                referralCodeInput.style.color = 'var(--success)'
+                
+                setTimeout(() => {
+                    referralCodeInput.value = originalValue
+                    referralCodeInput.style.color = 'var(--text-light)'
+                }, 1500)
+                
+            } catch (err) {
+                console.error('Failed to copy: ', err)
+                alert("Failed to copy to clipboard. Please copy manually.")
+            }
+        }
+
+        window.submitReferralCode = async function() {
+            const referralCode = document.getElementById('enterReferralCode').value.trim()
+            const submitBtn = document.getElementById('submitReferralBtn')
+            
+            if (!referralCode) {
+                alert("Please enter a referral code")
+                return
+            }
+            
+            if (referralCode.length < 10 || referralCode.length > 12) {
+                alert("Referral code must be 10-12 characters long")
+                return
+            }
+            
+            if (userData.referral_code === referralCode) {
+                alert("You cannot use your own referral code!")
+                return
+            }
+            
+            if (userData.used_referral_code) {
+                alert("You have already used a referral code!")
+                return
+            }
+            
+            submitBtn.disabled = true
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...'
+            
+            try {
+                // Dynamically import Firebase modules
+                const { collection, query, where, getDocs, doc, updateDoc, increment } = await import("https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js");
+                
+                // Check if referral code exists
+                const usersRef = collection(db, "users")
+                const q = query(usersRef, where("referral_code", "==", referralCode))
+                const querySnapshot = await getDocs(q)
+                
+                if (querySnapshot.empty) {
+                    alert("Invalid referral code! Please check and try again.")
+                    submitBtn.disabled = false
+                    submitBtn.innerHTML = 'Submit'
+                    return
+                }
+                
+                // Get the referrer user
+                const referrerDoc = querySnapshot.docs[0]
+                const referrerData = referrerDoc.data()
+                const referrerId = referrerDoc.id
+                
+                // Current user reference
+                const currentUserRef = doc(db, "users", currentUser.id)
+                
+                // Update current user - Give referred bonus
+                await updateDoc(currentUserRef, {
+                    used_referral_code: referralCode,
+                    referred_by: referrerData.username,
+                    referral_bonus: systemSettings.referredBonus,
+                    referral_earnings: increment(systemSettings.referredBonus),
+                    total_earnings: increment(systemSettings.referredBonus),
+                    balance: increment(systemSettings.referredBonus)
+                })
+                
+                // Update referrer - Give referrer bonus
+                const referrerRef = doc(db, "users", referrerId)
+                await updateDoc(referrerRef, {
+                    referral_bonus: increment(systemSettings.referrerBonus),
+                    total_referrals: increment(1),
+                    referral_earnings: increment(systemSettings.referrerBonus),
+                    total_earnings: increment(systemSettings.referrerBonus),
+                    balance: increment(systemSettings.referrerBonus)
+                })
+                
+                // Update local data
+                userData.used_referral_code = referralCode
+                userData.referral_bonus = (userData.referral_bonus || 0) + systemSettings.referredBonus
+                userData.referral_earnings += systemSettings.referredBonus
+                userData.total_earnings += systemSettings.referredBonus
+                userData.balance += systemSettings.referredBonus
+                
+                // Update UI
+                updateDashboardUI()
+                
+                // Refresh leaderboard since referrer's stats changed
+                loadLeaderboardData()
+                
+                alert(`🎉 Success! You've earned ৳${systemSettings.referredBonus} referral bonus!`)
+                document.getElementById('enterReferralCode').value = ''
+                
+            } catch (error) {
+                console.error("Referral error:", error)
+                alert("Error processing referral code: " + error.message)
+            }
+            
+            submitBtn.disabled = false
+            submitBtn.innerHTML = 'Submit'
+        }
+
+        // ==================== WITHDRAWAL SYSTEM ====================
+
+        window.openWithdrawModal = function() {
+            document.getElementById('withdrawModal').classList.add('active')
+        }
+
+        window.closeModal = function(modalId) {
+            document.getElementById(modalId).classList.remove('active')
+        }
+
+        window.submitWithdrawRequest = async function() {
+            const amountInput = document.getElementById('withdrawAmount').value
+            const amount = parseFloat(amountInput)
+            const method = document.getElementById('withdrawMethod').value
+            const account = document.getElementById('withdrawAccount').value.trim()
+            const submitBtn = document.getElementById('submitWithdrawBtn')
+            
+            // Validation
+            if (!amountInput || isNaN(amount) || amount <= 0) {
+                alert("Please enter a valid amount")
+                return
+            }
+            
+            if (amount < systemSettings.minWithdrawAmount) {
+                alert(`Minimum withdrawal amount is ৳${systemSettings.minWithdrawAmount}`)
+                return
+            }
+            
+            if (amount > userData.balance) {
+                alert("Insufficient balance")
+                return
+            }
+            
+            if (!method) {
+                alert("Please select a payment method")
+                return
+            }
+            
+            if (!account) {
+                alert("Please enter your account number")
+                return
+            }
+            
+            const phoneRegex = /^01[3-9]\d{8}$/
+            if (!phoneRegex.test(account)) {
+                alert("Please enter a valid 11-digit Bangladeshi mobile number (e.g., 017XXXXXXXX)")
+                return
+            }
+            
+            submitBtn.disabled = true
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...'
+            
+            try {
+                // Dynamically import Firebase modules
+                const { doc, updateDoc, collection, addDoc, Timestamp, increment } = await import("https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js");
+                
+                const userRef = doc(db, "users", currentUser.id)
+                
+                // Create withdrawal record
+                const withdrawRef = collection(db, "withdrawals")
+                await addDoc(withdrawRef, {
+                    telegram_id: currentUser.id,
+                    username: currentUser.username,
+                    amount: amount,
+                    method: method,
+                    account_number: account,
+                    status: 'pending',
+                    created_at: Timestamp.now(),
+                    request_date: Timestamp.now()
+                })
+                
+                // Update user's balance
+                await updateDoc(userRef, {
+                    balance: increment(-amount),
+                    pending_withdrawals: increment(amount)
+                })
+                
+                // Update global data
+                userData.balance -= amount
+                userData.pending_withdrawals += amount
+                
+                // Update UI
+                updateDashboardUI()
+                
+                // Reset form
+                document.getElementById('withdrawAmount').value = ''
+                document.getElementById('withdrawMethod').value = ''
+                document.getElementById('withdrawAccount').value = ''
+                
+                // Close modal
+                closeModal('withdrawModal')
+                
+                alert("✅ Withdrawal request submitted successfully!")
+                
+            } catch (error) {
+                console.error("Withdrawal error:", error)
+                alert("Error submitting withdrawal request: " + error.message)
+            }
+            
+            submitBtn.disabled = false
+            submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Withdrawal Request'
+        }
+
+        // ==================== PROFILE MODAL ====================
+
+        window.showUserModal = function() {
+            updateProfileModal()
+            document.getElementById('userModal').classList.add('active')
+        }
+
+        function updateProfileModal() {
+            document.getElementById('modalUsername').textContent = currentUser.display_name
+            document.getElementById('modalTelegramId').textContent = currentUser.id
+            document.getElementById('modalReferralCode').textContent = userData.referral_code || '-'
+            document.getElementById('modalSignupBonus').textContent = `৳${userData.signup_bonus || 0}`
+            document.getElementById('modalReferralEarnings').textContent = `৳${userData.referral_earnings || 0}`
+            document.getElementById('modalPromoEarnings').textContent = `৳${userData.promo_earnings || 0}`
+            document.getElementById('modalTotalEarnings').textContent = `৳${userData.total_earnings || 0}`
+            document.getElementById('modalAvailableBalance').textContent = `৳${userData.balance || 0}`
+            document.getElementById('modalStatus').textContent = userData.account_status === 'active' ? 'Active' : 'Pending'
+            
+            if (userData.join_date) {
+                const date = userData.join_date.toDate()
+                document.getElementById('modalDate').textContent = date.toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric'
+                })
+            }
+        }
+
+        // ==================== TAB SWITCHING ====================
+
+        window.switchTab = function(tabName) {
+            // Update active tab button
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active', 'promo', 'trophy')
+            })
+            
+            // Find and activate the clicked tab
+            const tabs = document.querySelectorAll('.nav-tab')
+            for (let i = 0; i < tabs.length; i++) {
+                if (tabs[i].textContent.toLowerCase().includes(tabName.toLowerCase())) {
+                    tabs[i].classList.add('active')
+                    if (tabName === 'promo') {
+                        tabs[i].classList.add('promo')
+                    } else if (tabName === 'leaderboard') {
+                        tabs[i].classList.add('trophy')
+                    }
+                    break
+                }
+            }
+            
+            // Show selected tab content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active')
+            })
+            document.getElementById(`${tabName}Tab`).classList.add('active')
+            
+            // Load specific data when tabs are opened
+            if (tabName === 'promo') {
+                loadUserPromoCodes()
+            } else if (tabName === 'leaderboard') {
+                loadLeaderboardData()
+            }
+        }
+
+        // ==================== APP INITIALIZATION ====================
+
+        async function initializeApp() {
+            try {
+                // Check if running in Telegram
+                if (!checkTelegramEnvironment()) {
+                    return
+                }
+
+                // Extract Telegram user
+                currentUser = extractTelegramUser()
+                if (!currentUser) {
+                    document.getElementById('outsideTelegramMessage').classList.add('active')
+                    document.getElementById('loadingScreen').classList.add('fade-out')
+                    return
+                }
+
+                // Initialize Firebase
+                await initializeFirebase()
+
+                // Initialize system settings with real-time updates
+                await initializeSystemSettings()
+
+                // Update UI with Telegram user info
+                updateTelegramUserUI(currentUser)
+
+                // Handle user registration/loading
+                const registrationResult = await handleUserRegistration(currentUser)
+                if (!registrationResult) {
+                    throw new Error("User registration failed")
+                }
+
+                // Update all UI with current system settings
+                updateAllSystemSettingsUI()
+                
+                // Update currency display
+                updateCurrencyDisplay()
+
+                // Determine user state and show appropriate page
+                await determineUserState()
+
+                // Show main app
+                document.getElementById('appContainer').classList.add('active')
+                document.getElementById('loadingScreen').classList.add('fade-out')
+
+                // Hide loading screen after animation
+                setTimeout(() => {
+                    document.getElementById('loadingScreen').style.display = 'none'
+                }, 500)
+
+            } catch (error) {
+                console.error("App initialization error:", error)
+                document.getElementById('loadingScreen').innerHTML = `
+                    <div style="text-align: center; padding: 20px;">
+                        <div style="font-size: 48px; margin-bottom: 20px;">😕</div>
+                        <h3>Something went wrong</h3>
+                        <p style="color: var(--text-muted); margin: 10px 0;">${error.message}</p>
+                        <button onclick="location.reload()" class="btn btn-primary" style="margin-top: 20px;">
+                            <i class="fas fa-redo"></i> Reload App
+                        </button>
+                    </div>
+                `
+            }
+        }
+
+        // Start the app
+        document.addEventListener('DOMContentLoaded', initializeApp)
+
+        // Telegram FAB button
+        document.getElementById('telegramFab').addEventListener('click', function() {
+            window.open('https://t.me/Mrsagor1m', '_blank')
+        })
+
+        // Cleanup function
+        window.addEventListener('beforeunload', function() {
+            if (unsubscribeSettings) {
+                unsubscribeSettings();
+            }
+        });
+
+    </script>
+</body>
+</html>
